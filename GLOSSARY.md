@@ -41,7 +41,7 @@ The module that draws a bouquet on screen in the chosen Look.
 _Avoid_: shader, stitch style, engine
 
 **Look**:
-One swappable way the Renderer draws a bouquet's surfaces, such as stitches or a solid mesh. Each look is its own module, and the Control panel switches between them while the bouquet runs.
+One swappable way the Renderer draws a bouquet's surfaces. There are three: **Dots** (small square marks scattered over each petal), **Stitches** (short strips laid along each petal; the default) and **Solid mesh** (each petal as one smooth surface with the markings painted on). Each look is its own module, and the Control panel switches between them while the bouquet runs.
 _Avoid_: variant, style, technique
 
 **Backdrop**:
