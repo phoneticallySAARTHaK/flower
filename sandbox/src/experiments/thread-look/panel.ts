@@ -1,5 +1,5 @@
 /**
- * The control panel: one folder per module of the future app (Carnation, Look, Density, Bouquet, Motion, Camera).
+ * The control panel: one folder per module of the future app (Carnation, Look, Density, Motion, Camera).
  * The Look folder holds a section per look, supplied by the look itself; only the active one shows.
  */
 import GUI from 'three/addons/libs/lil-gui.module.min.js';
@@ -108,13 +108,6 @@ export function controlPanel(state: State, looks: Look[], on: PanelActions): { s
   tip(
     rebuilds(density.add(state, 'm', 0.1, 4, 0.1).name('Density ×')),
     'Multiplies everything at once: dots, fuzz strands and the faint background lines.',
-  );
-
-  // Bouquet: how many flowers.
-  const bouquet = gui.addFolder('Bouquet');
-  tip(
-    rebuilds(bouquet.add(state, 'blooms', { '1 bloom': 1, '3 blooms (like the Original)': 3 }).name('Blooms')),
-    'One bloom in the middle, or three laid out like the Original frame.',
   );
 
   // Motion.

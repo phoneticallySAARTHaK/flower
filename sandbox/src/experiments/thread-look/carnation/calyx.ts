@@ -115,7 +115,8 @@ export function stemSurface(c: CalyxSpec, radius: number, length: number, place:
       return place(r * Math.cos(phi) + bow, r * Math.sin(phi), z0 - s * length, out);
     },
     color(_s, v, _back, out) {
-      return mix3(GLAUCOUS, CALYX_DARK, 0.25 * (0.5 + 0.5 * Math.sin(v * 19)), out);
+      // Green, as the stems show in the photos, with a faint waxy blue-grey in fine stripes.
+      return mix3(CALYX_DARK, GLAUCOUS, 0.15 + 0.2 * (0.5 + 0.5 * Math.sin(v * 19)), out);
     },
     light() {
       return 0.85;

@@ -11,15 +11,15 @@ function hex(h: string): V3 {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
-const RED = hex('#AD122F');
-const RED_REVERSE = hex('#D03A52');
+const RED = hex('#E0141E'); // scarlet, as lit in red-bright.jpeg
+const RED_REVERSE = hex('#E83A40');
 const PINK = hex('#FF989D');
 const PINK_REVERSE = hex('#FFA4AA');
 const BASE = hex('#EDE9DC'); // the greenish white at the foot of a petal
 const WHITE = hex('#F7F3EE');
 const BLUSH = hex('#FBE4E6');
 const PURPLE = hex('#7E1F5E');
-const CRIMSON = hex('#D0204A');
+const CRIMSON = hex('#C8102E'); // the red in white-red.webp at full strength
 
 export const CALYX_DARK = hex('#5C754D');
 export const CALYX_LIGHT = hex('#B2C36E');

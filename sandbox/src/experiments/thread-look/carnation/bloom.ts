@@ -13,20 +13,13 @@ import { type CarnationSettings, FORMS } from './settings';
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 137.5°
 
-/** Where the blooms sit: one in the middle, or three spread over the frame. */
-export const LAYOUTS: Record<1 | 3, Placement[]> = {
-  1: [{ x: 0, y: 0.55, z: 0, tilt: 0.85, turn: 0.2, spin: 0 }],
-  3: [
-    { x: -0.85, y: 1.45, z: 0, tilt: 0.75, turn: 0.45, spin: 1 },
-    { x: 0.95, y: 0.5, z: -0.2, tilt: 0.95, turn: -0.45, spin: 2 },
-    { x: -0.6, y: -0.85, z: 0.15, tilt: 0.7, turn: 0.15, spin: 3 },
-  ],
-};
+/** Where the one bloom sits. */
+const PLACEMENT: Placement = { x: 0, y: 0.55, z: 0, tilt: 0.85, turn: 0.2, spin: 0 };
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 
-export function carnationSurfaces(settings: CarnationSettings, blooms: 1 | 3): Surface[] {
-  return LAYOUTS[blooms].flatMap((placement, b) => bloomSurfaces(settings, placement, seededRandom(settings.seed * 101 + b * 7)));
+export function carnationSurfaces(settings: CarnationSettings): Surface[] {
+  return bloomSurfaces(settings, PLACEMENT, seededRandom(settings.seed * 101));
 }
 
 function bloomSurfaces(settings: CarnationSettings, placement: Placement, random: () => number): Surface[] {

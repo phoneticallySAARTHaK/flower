@@ -12,6 +12,7 @@ import type GUI from 'three/addons/libs/lil-gui.module.min.js';
 import type { V3 } from './math';
 import type { Measured } from './surface';
 import type { CarnationSettings } from './carnation/settings';
+import type { Light } from './carnation/variants';
 import type { StrandStyle } from './strands';
 
 /** The Original's whole-bouquet counts, from the research on its code. */
@@ -24,7 +25,6 @@ export type LookSettings = Record<string, number>;
 
 /** What every look is built for: the counts and the screen. Not specific to any look. */
 export interface Common {
-  blooms: 1 | 3;
   /** Marks (dots) per bloom, density multiplier already applied. A look turns this into its own count. */
   marksPerBloom: number;
   strandsPerBloom: number;
@@ -34,6 +34,8 @@ export interface Common {
   pixelRatio: number;
   /** The flower's shape and colour settings. */
   flower: CarnationSettings;
+  /** The variant's photo lighting, for a lit look. */
+  light: Light;
 }
 
 /** What a look gets to build from. */
@@ -42,6 +44,8 @@ export interface BuildInput {
   surfaces: Measured[];
   /** Marks (dots) for the whole bouquet; a look turns this into its own count. */
   marks: number;
+  /** The variant's photo lighting, for a lit look. */
+  light: Light;
   pixelRatio: number;
   /** One seeded random stream, shared with the strands and the Backdrop so a build is repeatable. */
   random: () => number;
@@ -77,6 +81,8 @@ export interface Look<S extends LookSettings = LookSettings> {
   strands: StrandStyle;
   /** False to draw no Backdrop with this look (default true). */
   backdrop?: boolean;
+  /** True if the look brings its own lamps: the page then tone-maps it and puts the variant's background behind it. */
+  lit?: boolean;
   build(input: BuildInput, settings: S): BuiltLook<S>;
   /** Roughly how many marks this look makes, for the MAX_PRIMITIVES check. */
   primitives(counts: { marks: number; pixelRatio: number }, settings: S): number;

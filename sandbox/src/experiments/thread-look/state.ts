@@ -11,7 +11,6 @@ import { DEFAULT_VARIANT, variantOf } from './carnation/variants';
 export interface State {
   /** The active look's key. */
   look: string;
-  blooms: 1 | 3;
   /**
    * Dots per bloom, before the density multiplier. A carnation hides most of its petal area under
    * other petals, so it takes about five times the Original's count per bloom to look as dense.
@@ -33,7 +32,6 @@ export interface State {
 }
 
 const DEFAULTS = {
-  blooms: 1 as 1 | 3,
   n: Math.round((5 * ORIGINAL.points) / 3),
   m: 1,
   additive: false,
@@ -72,7 +70,6 @@ export function stateFromParams(params: URLSearchParams, looks: Look[]): State {
   return {
     ...d,
     look: looks.some((l) => l.key === requested) ? requested : d.look,
-    blooms: params.get('blooms') === '3' ? 3 : 1,
     n: numberParam(params, 'n', d.n),
     m: numberParam(params, 'm', d.m),
     additive: params.get('blend') === 'add',
@@ -85,7 +82,6 @@ export function stateFromParams(params: URLSearchParams, looks: Look[]): State {
 
 export function commonFrom(state: State, pixelRatio: number): Common {
   return {
-    blooms: state.blooms,
     marksPerBloom: Math.round(state.n * state.m),
     strandsPerBloom: Math.round((ORIGINAL.strands / 3) * state.m),
     backdropPerBloom: Math.round((ORIGINAL.backdrop / 3) * state.m),
@@ -93,6 +89,7 @@ export function commonFrom(state: State, pixelRatio: number): Common {
     sway: state.sway,
     pixelRatio,
     flower: state.flower,
+    light: variantOf(state.variant).light,
   };
 }
 
@@ -107,7 +104,6 @@ export function writeUrl(state: State, looks: Look[]): void {
   };
   put('look', state.look !== d.look, state.look);
   put('variant', state.variant !== d.variant, state.variant);
-  put('blooms', state.blooms !== d.blooms, String(state.blooms));
   put('n', num(state.n) !== num(d.n), num(state.n));
   put('m', num(state.m) !== num(d.m), num(state.m));
   put('blend', state.additive !== d.additive, 'add');

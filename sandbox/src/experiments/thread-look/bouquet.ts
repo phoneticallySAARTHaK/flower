@@ -23,12 +23,12 @@ export interface Built {
 
 /** Rough primitive count, to refuse a look that would be too big to generate. */
 export function primitives(look: Look, settings: LookSettings, common: Common): number {
-  const marks = look.primitives({ marks: common.blooms * common.marksPerBloom, pixelRatio: common.pixelRatio }, settings);
+  const marks = look.primitives({ marks: common.marksPerBloom, pixelRatio: common.pixelRatio }, settings);
   return marks + strandCount(look, common);
 }
 
 function strandCount(look: Look, common: Common): number {
-  return look.strands === 'none' ? 0 : common.blooms * common.strandsPerBloom;
+  return look.strands === 'none' ? 0 : common.strandsPerBloom;
 }
 
 export function tooBig(look: Look, settings: LookSettings, common: Common): boolean {
@@ -37,13 +37,14 @@ export function tooBig(look: Look, settings: LookSettings, common: Common): bool
 
 export function buildBouquet(look: Look, settings: LookSettings, common: Common): Built {
   const random = seededRandom(7);
-  const surfaces = carnationSurfaces(common.flower, common.blooms).map(measure);
+  const surfaces = carnationSurfaces(common.flower).map(measure);
   const samples: V3[] = [];
   let i = 0;
   const marks = look.build(
     {
       surfaces,
-      marks: common.blooms * common.marksPerBloom,
+      marks: common.marksPerBloom,
+      light: common.light,
       pixelRatio: common.pixelRatio,
       random,
       keepSample: (pos) => {
@@ -64,7 +65,7 @@ export function buildBouquet(look: Look, settings: LookSettings, common: Common)
         ? strandQuads(strands, common.additive)
         : strandLines(strands, common.additive);
   if (strandObject) group.add(strandObject);
-  const backdrop = makeBackdrop(samples, look.backdrop === false ? 0 : common.backdropPerBloom * common.blooms, random);
+  const backdrop = makeBackdrop(samples, look.backdrop === false ? 0 : common.backdropPerBloom, random);
   if (backdrop.count) group.add(backdropLines(backdrop));
   uSway.value = common.sway ? 1 : 0;
 

@@ -63,10 +63,10 @@ export class Bench {
         settings: this.settingsFor(next.look),
         common: {
           ...this.base,
-          blooms: 3,
-          marksPerBloom: Math.round((ORIGINAL.points / 3) * next.m),
-          strandsPerBloom: Math.round((ORIGINAL.strands / 3) * next.m),
-          backdropPerBloom: Math.round((ORIGINAL.backdrop / 3) * next.m),
+          // The Original's whole budget, all on the one bloom.
+          marksPerBloom: Math.round(ORIGINAL.points * next.m),
+          strandsPerBloom: Math.round(ORIGINAL.strands * next.m),
+          backdropPerBloom: Math.round(ORIGINAL.backdrop * next.m),
         },
       };
       if (tooBig(step.look, step.settings, step.common)) {

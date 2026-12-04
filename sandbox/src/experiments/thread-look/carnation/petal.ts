@@ -40,10 +40,10 @@ export interface PetalSpec {
 }
 
 const STEPS = 48;
-// Ruffle levels: waves across the blade, and each level's height as a fraction of its wavelength. The broad
-// fold is gentle; the finer levels crinkle only the outer part, so the petal reads as soft cloth, not folded paper.
-const WAVES = [3, 12, 30];
-const HEIGHT = [0.03, 0.3, 0.2];
+// Ruffle levels: waves across the blade, and each level's height as a fraction of its wavelength. As in the
+// photos, a petal shows a few big soft lobes with deep gaps between them, and only its very edge crinkles finely.
+const WAVES = [2, 4.5, 17];
+const HEIGHT = [0.14, 0.26, 0.1];
 
 function hash(k: number, seed: number): number {
   const x = Math.sin(k * 127.1 + seed * 311.7) * 43758.5453;
@@ -87,10 +87,8 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
     return HW[i] + (HW[i + 1] - HW[i]) * (f - i);
   };
 
-  // Each tooth's notch depth, uneven, with a few deep cuts.
-  const depths = Float64Array.from({ length: Math.ceil(p.teeth) + 2 }, (_, k) =>
-    p.cut * (0.6 + 0.8 * hash(k, p.seed)) * (hash(k + 0.5, p.seed) < 0.06 ? 1.7 : 1),
-  );
+  // Each tooth's notch depth, a little uneven. (No extra-deep cuts: they left long shards sticking out.)
+  const depths = Float64Array.from({ length: Math.ceil(p.teeth) + 2 }, (_, k) => p.cut * (0.65 + 0.7 * hash(k, p.seed)));
   const wobble = Float64Array.from({ length: 65 }, (_, i) => 0.2 * Math.sin((i / 32 - 1) * 4.3 + p.seed));
 
   /** How far the notch cuts in at v (0 at a tooth's tip), in blade lengths. */
@@ -123,7 +121,7 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
       let n = p.cup * hw * v * v + 0.12 * hw * v * bf;
       // The blade stays smooth and cupped for most of its length; the ruffles live in the outer part, the finer
       // ones nearer the edge. Folds that ran the whole length would meet at the claw like a paper fan's pleats.
-      const fades = [smooth(0.3, 1, bf), smooth(0.6, 1, bf) ** 1.2, smooth(0.75, 1, bf) ** 1.5];
+      const fades = [smooth(0.1, 0.9, bf), smooth(0.35, 1, bf), smooth(0.86, 1, bf)];
       for (let k = 0; k < WAVES.length; k++) {
         const amplitude = (HEIGHT[k] * 2 * hw) / WAVES[k];
         // The phase drifts along the blade, so the folds run slantwise and crumple rather than lie in straight pleats.

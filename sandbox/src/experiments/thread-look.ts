@@ -12,9 +12,11 @@
  *   dots      Dots: square dots drawn as instanced quads sized in pixels, plus 1 px blended strands on
  *             the petal edges. The Original's recipe, rebuilt for three.js's WebGPU renderer.
  *   mesh      Solid mesh (the default): one smooth triangle mesh per surface, lit by a key light with soft
- *             shadows, a sky fill and a rim light, with a velvet sheen; no strands and no Backdrop.
+ *             shadows, a sky fill and a light from behind, baked occlusion that darkens the crevices, and light
+ *             through the petals; no strands and no Backdrop.
  *
- * Every look also draws the Backdrop: 1 px grey lines at alpha 0.2 behind the bloom.
+ * Dots and Stitches also draw the Backdrop: 1 px grey lines at alpha 0.2 behind the bloom, on black. Solid mesh
+ * is lit instead: it gets the variant's photo background and lighting (variants.ts) and is tone-mapped.
  *
  * The flower is built from surfaces (petals, calyx, epicalyx scales, stem), each a function of (s, v);
  * a look only ever sees surfaces. Everything here is written from scratch: no code from the Original.
@@ -31,16 +33,15 @@
  *   thread-look/panel.ts       the control panel; thread-look/switcher.ts the bar and keys; bench.ts the bench
  *
  * Control panel (top right): a slider, switch or dropdown for every setting below except ?bench, in
- * folders Carnation, Look, Density, Bouquet, Motion and Camera, plus Reset. The Look folder shows the section of the
+ * folders Carnation, Look, Density, Motion and Camera, plus Reset. The Look folder shows the section of the
  * active look only; each look brings its own. The panel starts from the URL's values and writes changes
  * back to the URL with history.replaceState (only what differs from the defaults), so a look can be
  * copied and shared. A look's sizes and widths, blending, sway and the camera change live; the look, the
- * carnation's settings, the counts and the number of blooms rebuild (after a 150 ms pause in a drag). A setup over MAX_PRIMITIVES
+ * carnation's settings and the counts rebuild (after a 150 ms pause in a drag). A setup over MAX_PRIMITIVES
  * is not built: the HUD says so. ?bench hides the panel, so it can't disturb timings.
  *
  * Settings (URL):
  *   ?look=       stitches (default), dots or mesh
- *   ?blooms=3    three blooms laid out like the Original's frame (default 1)
  *   ?n=          dots per bloom (default 621667: five times the Original's 373k points over its 3 blooms,
  *                since most of a carnation's petal area is hidden under other petals)
  *   ?m=          multiply every count (dots, strands, backdrop lines)
@@ -59,7 +60,8 @@
  *                table of median frame rates. ?bench=stitches (or ?bench=dots,mesh) runs only those
  *                (scripts/bench.mjs runs each look in a fresh page, so no look pays for freeing the one before it)
  */
-import { Group, PCFSoftShadowMap, PerspectiveCamera, Scene } from 'three/webgpu';
+import { Color, Group, NeutralToneMapping, NoToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene } from 'three/webgpu';
+import { mix, screenUV, uniform } from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Experiment, ExperimentFactory } from '../experiment';
 import { Bench } from './thread-look/bench';
@@ -86,6 +88,17 @@ const threadLook: ExperimentFactory = ({ params, canvas, renderer }) => {
   document.documentElement.dataset.looks = LOOKS.map((l) => l.key).join(',');
 
   const scene = new Scene();
+  // A lit look sits in front of its variant's photo background, top to bottom, and is tone-mapped so highlights roll off.
+  const skyTop = uniform(new Color());
+  const skyBottom = uniform(new Color());
+  const background = mix(skyTop, skyBottom, screenUV.y);
+  function applyBackdropFor(look: Look): void {
+    const [top, bottom] = variantOf(state.variant).sky;
+    skyTop.value.set(top);
+    skyBottom.value.set(bottom);
+    scene.backgroundNode = look.lit ? background : null;
+    renderer.toneMapping = look.lit ? NeutralToneMapping : NoToneMapping;
+  }
   const root = new Group();
   scene.add(root);
   const camera = new PerspectiveCamera(30, 1, 0.1, 100);
@@ -100,16 +113,16 @@ const threadLook: ExperimentFactory = ({ params, canvas, renderer }) => {
   applyCamera();
 
   let current: Built | null = null;
-  /** The look `current` was built for, and the blooms it shows. */
-  let shown: { look: Look; blooms: 1 | 3; ms: number } | null = null;
+  /** The look `current` was built for, and how long it took. */
+  let shown: { look: Look; ms: number } | null = null;
   /** Set while the wanted setup is too big to build; the HUD says so and the previous bouquet stays up. */
   let blocked: string | null = null;
   const experiment: Experiment = { scene, camera, info: '', update };
 
   /** The HUD line for what is on screen, with the live settings (size, widths, blending) as they are now. */
   function describeShown(): string {
-    const { look, blooms, ms } = shown!;
-    return `${current!.describe(common(), state.settings[look.key])} · ${blooms === 3 ? '3 blooms' : '1 bloom'} · built in ${fmt(ms)} ms`;
+    const { look, ms } = shown!;
+    return `${current!.describe(common(), state.settings[look.key])} · built in ${fmt(ms)} ms`;
   }
   function refreshInfo(): void {
     if (blocked) experiment.info = blocked;
@@ -131,7 +144,8 @@ const threadLook: ExperimentFactory = ({ params, canvas, renderer }) => {
     root.clear();
     const start = performance.now();
     current = buildBouquet(look, settings, c);
-    shown = { look, blooms: c.blooms, ms: performance.now() - start };
+    applyBackdropFor(look);
+    shown = { look, ms: performance.now() - start };
     root.add(current.group);
     refreshInfo();
   }

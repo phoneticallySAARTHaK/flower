@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "shoot": "node scripts/shoot.mjs",
     "bench": "node scripts/bench.mjs",
-    "profile-marks": "node scripts/profile-marks.mjs"
+    "profile-marks": "node scripts/profile-marks.mjs",
+    "occlusion-stats": "node scripts/occlusion-stats.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

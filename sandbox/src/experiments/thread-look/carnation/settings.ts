@@ -43,7 +43,7 @@ export interface Form {
 
 export const FORMS: Form[] = [
   // One ~8 cm bloom per stem, 40–87 petals reported; high-centred, depth/diameter about 0.7.
-  { name: 'Standard', diameter: 2, petals: 60, teeth: 18, calyxRadius: 0.14, centre: 1.7, innerBlade: 0.75 },
+  { name: 'Standard', diameter: 2, petals: 60, teeth: 34, calyxRadius: 0.14, centre: 1.7, innerBlade: 0.75 },
   // Several ~5 cm blooms per stem, 26–33 petals; flatter, depth/diameter about 0.5.
   { name: 'Spray', diameter: 1.35, petals: 30, teeth: 14, calyxRadius: 0.1, centre: 0.9, innerBlade: 0.6 },
 ];
@@ -56,8 +56,8 @@ export const CARNATION_DEFAULTS: CarnationSettings = {
   opening: 0.75,
   frill: 1,
   teeth: FORMS[0].teeth,
-  cut: 0.03,
-  rings: 1,
+  cut: 0.022,
+  rings: 0,
   pattern: 0,
   calyx: 2.6,
   seed: 1,

@@ -20,7 +20,7 @@ for (const [name, param] of Object.entries(CARNATION_PARAMS)) if (query.has(para
 function build() {
   const random = seededRandom(7);
   const t0 = performance.now();
-  const surfaces = carnationSurfaces(settings, 1).map(measure);
+  const surfaces = carnationSurfaces(settings).map(measure);
   const t1 = performance.now();
   const front = [0, 0, 0];
   const back = [0, 0, 0];

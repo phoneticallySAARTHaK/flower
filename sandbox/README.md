@@ -19,6 +19,7 @@ With `pnpm dev` running, two scripts drive headless Brave on the hardware GPU (`
 pnpm shoot <name>=<query> ...   # screenshots into shots/ (gitignored: a ?ref shot holds the Original's frame)
 pnpm bench [dpr] ["&aa"]        # thread-look's bench with the 60 fps cap lifted; saves bench-results/<settings>.txt
 pnpm profile-marks [marks] ["form=1"]  # times making one carnation's marks on the CPU, and where the time goes
+pnpm occlusion-stats ["colour=4"]       # how buried the Solid mesh's vertices come out (a histogram), and the bake's time
 ```
 
 Results saved before the looks were split into modules use the old labels: A = Dots, B = 1 px points (dropped), C = Stitches, D = Solid mesh.
@@ -38,7 +39,7 @@ Results saved before the looks were split into modules use the old labels: A = D
 
 `test-cloud` also takes `?n=` (point count, default 200000) and `?size=` (point size in CSS px, default 2).
 
-`thread-look` (prototype for "Which rendering technique gives the thread look?" and "How do we generate the carnation bloom's shape?") takes `?variant=red|white-red` (the bar), `?look=mesh|stitches|dots`, `?blooms=3`, `?n=` (marks per bloom), `?m=`, `?size=`, `?sw=`, `?blend=add`, `?still`, `?zoom=` with `?at=x,y`, and `?bench` (all looks, or `?bench=stitches`). The carnation takes `?form=1` (spray), `?petals=`, `?open=`, `?frill=`, `?teeth=`, `?cut=`, `?rings=1`, `?colour=0..4`, `?calyx=` and `?seed=`. A control panel (top right) has a slider for each of them except `?bench` and keeps the URL in step, so a look you like can be copied.
+`thread-look` (prototype for "Which rendering technique gives the thread look?" and "How do we generate the carnation bloom's shape?") takes `?variant=red|white-red` (the bar), `?look=mesh|stitches|dots`, `?n=` (marks per bloom), `?m=`, `?size=`, `?sw=`, `?blend=add`, `?still`, `?zoom=` with `?at=x,y`, and `?bench` (all looks, or `?bench=stitches`). The carnation takes `?form=1` (spray), `?petals=`, `?open=`, `?frill=`, `?teeth=`, `?cut=`, `?rings=1`, `?colour=0..4`, `?calyx=` and `?seed=`. A control panel (top right) has a slider for each of them except `?bench` and keeps the URL in step, so a look you like can be copied.
 
 Each look is its own file in `src/experiments/thread-look/looks/`, listed in `looks/index.ts`. To add one, write a file that default-exports a `Look` (see `thread-look/look.ts`: key, name, one-line description, settings, `build`, `primitives`, and its own panel section) and add one line to the registry. The panel, the switcher bar, the arrow keys, the URL and the bench pick it up. A look only sees surfaces (`thread-look/surface.ts`: a point, colour and light for each (s, v)); the carnation's petals, calyx, epicalyx and stem are surfaces built in `thread-look/carnation/`. Colours, edge strands, Backdrop and sway are shared files next to it. The comment at the top of `src/experiments/thread-look.ts` explains the layout and each setting.
 
