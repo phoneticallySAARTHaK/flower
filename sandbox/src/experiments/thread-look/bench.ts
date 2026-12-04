@@ -64,8 +64,8 @@ export class Bench {
         common: {
           ...this.base,
           blooms: 3,
-          dotsPerPetal: Math.round((ORIGINAL.points / 18) * next.m),
-          strandsPerPetal: Math.round((ORIGINAL.strands / 18) * next.m),
+          marksPerBloom: Math.round((ORIGINAL.points / 3) * next.m),
+          strandsPerBloom: Math.round((ORIGINAL.strands / 3) * next.m),
           backdropPerBloom: Math.round((ORIGINAL.backdrop / 3) * next.m),
         },
       };

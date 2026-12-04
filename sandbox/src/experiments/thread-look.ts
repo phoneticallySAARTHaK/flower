@@ -1,48 +1,57 @@
 /**
- * PROTOTYPE, throwaway. Ticket: "Which rendering technique gives the thread look?"
+ * PROTOTYPE, throwaway. Tickets: "Which rendering technique gives the thread look?" and "How do we
+ * generate the carnation bloom's shape?"
  *
- * Three ways to draw the same stand-in lily bloom, each one a "look" in its own file. Switch with
+ * A coded carnation, drawn three ways, each one a "look" in its own file. Switch with
  * `?look=<key>`, the control panel (top right), the bar at the bottom of the page, or the ← → keys:
  *
- *   stitches  Stitches (the default): short instanced quads laid along the petal like long-and-short
+ *   stitches  Stitches (the default): short instanced quads laid along each surface like long-and-short
  *             stitches, and edge strands as tapered quads that can be wider than 1 px and still blend.
  *   dots      Dots: square dots drawn as instanced quads sized in pixels, plus 1 px blended strands on
  *             the petal edges. The Original's recipe, rebuilt for three.js's WebGPU renderer.
- *   mesh      Solid mesh: one triangle mesh per petal, with the dots and grain faked in the fragment
+ *   mesh      Solid mesh: one triangle mesh per surface, with the dots and grain faked in the fragment
  *             shader, and the same 1 px strands.
  *
  * Every look also draws the Backdrop: 1 px grey lines at alpha 0.2 behind the bloom.
  *
- * The lily-like petal shape is a stand-in made up for this test. The project's flower is the carnation,
- * whose shape has its own ticket. Everything here is written from scratch: no code from the Original.
+ * The flower is built from surfaces (petals, calyx, epicalyx scales, stem), each a function of (s, v);
+ * a look only ever sees surfaces. Everything here is written from scratch: no code from the Original.
  *
  * Layout (this file is the experiment: the page, the URL, the panel and bench wiring):
  *   thread-look/look.ts        the `Look` interface every look implements, and the shared counts
  *   thread-look/looks/*.ts     one file per look; looks/index.ts is the registry (new look: one file + one line)
- *   thread-look/petals.ts, color.ts, strands.ts, backdrop.ts, sway.ts, gpu.ts, math.ts
- *                              the shared parts a look takes as input: the petal surface and its sampling,
+ *   thread-look/carnation/*.ts the carnation: settings and forms, petal, calyx/epicalyx/stem, colours, bloom
+ *   thread-look/surface.ts, color.ts, strands.ts, backdrop.ts, sway.ts, gpu.ts, math.ts
+ *                              the shared parts a look takes as input: surfaces and their sampling,
  *                              colours and lighting, edge strands, Backdrop, sway, small GPU helpers
- *   thread-look/bouquet.ts     builds petals + one look + strands + Backdrop (the single build path)
+ *   thread-look/bouquet.ts     builds the carnations + one look + strands + Backdrop (the single build path)
  *   thread-look/state.ts       the settings, read from and written to the URL
  *   thread-look/panel.ts       the control panel; thread-look/switcher.ts the bar and keys; bench.ts the bench
  *
  * Control panel (top right): a slider, switch or dropdown for every setting below except ?bench, in
- * folders Look, Density, Bouquet, Motion and Camera, plus Reset. The Look folder shows the section of the
+ * folders Carnation, Look, Density, Bouquet, Motion and Camera, plus Reset. The Look folder shows the section of the
  * active look only; each look brings its own. The panel starts from the URL's values and writes changes
  * back to the URL with history.replaceState (only what differs from the defaults), so a look can be
  * copied and shared. A look's sizes and widths, blending, sway and the camera change live; the look, the
- * counts and the number of blooms rebuild (after a 150 ms pause in a drag). A setup over MAX_PRIMITIVES
+ * carnation's settings, the counts and the number of blooms rebuild (after a 150 ms pause in a drag). A setup over MAX_PRIMITIVES
  * is not built: the HUD says so. ?bench hides the panel, so it can't disturb timings.
  *
  * Settings (URL):
  *   ?look=       stitches (default), dots or mesh
- *   ?blooms=3    three stand-in blooms laid out like the Original's frame (default 1)
- *   ?n=          dots per petal (default 20722: the Original's 373k points spread over 18 petals)
+ *   ?blooms=3    three blooms laid out like the Original's frame (default 1)
+ *   ?n=          dots per bloom (default 621667: five times the Original's 373k points over its 3 blooms,
+ *                since most of a carnation's petal area is hidden under other petals)
  *   ?m=          multiply every count (dots, strands, backdrop lines)
  *   ?size=       dot and stitch width in CSS px (default 2; not for mesh)
  *   ?sw=         strand width in CSS px for the stitches look (default 1.2)
  *   ?blend=add   additive strands instead of normal alpha blending
  *   ?still       no sway: the bloom and the fuzz hold still (for screenshots)
+ *   ?form=1      the carnation's form: 0 standard (default), 1 spray
+ *   ?petals= ?open= ?frill= ?teeth= ?cut=   petal count, opening (0 bud → 1 open, default 0.75),
+ *                ruffle strength (default 1), teeth on the biggest petals, notch depth (share of the blade)
+ *   ?rings=1     petals in rings of five instead of one golden-angle spiral
+ *   ?colour=     0 red, 1 pink, 2 picotee (dark edge), 3 white rim, 4 red base
+ *   ?calyx= ?seed=   calyx length over width (default 2.6); the random seed for small irregularities
  *   ?zoom=4&at=x,y   move the camera in on one spot (world units; a bloom is about 2.4 across)
  *   ?bench       run every look at 0.5×, 1×, 2× and 3.4× the Original's whole-bouquet budget and print a
  *                table of median frame rates. ?bench=stitches (or ?bench=dots,mesh) runs only those
@@ -86,15 +95,15 @@ const threadLook: ExperimentFactory = ({ params, canvas, renderer }) => {
 
   let current: Built | null = null;
   /** The look `current` was built for, and the blooms it shows. */
-  let shown: { look: Look; blooms: 1 | 3 } | null = null;
+  let shown: { look: Look; blooms: 1 | 3; ms: number } | null = null;
   /** Set while the wanted setup is too big to build; the HUD says so and the previous bouquet stays up. */
   let blocked: string | null = null;
   const experiment: Experiment = { scene, camera, info: '', update };
 
   /** The HUD line for what is on screen, with the live settings (size, widths, blending) as they are now. */
   function describeShown(): string {
-    const { look, blooms } = shown!;
-    return `${current!.describe(common(), state.settings[look.key])} · ${blooms === 3 ? '3 blooms' : '1 bloom'}`;
+    const { look, blooms, ms } = shown!;
+    return `${current!.describe(common(), state.settings[look.key])} · ${blooms === 3 ? '3 blooms' : '1 bloom'} · built in ${fmt(ms)} ms`;
   }
   function refreshInfo(): void {
     if (blocked) experiment.info = blocked;
@@ -107,15 +116,16 @@ const threadLook: ExperimentFactory = ({ params, canvas, renderer }) => {
     if (cost > MAX_PRIMITIVES) {
       blocked =
         `Not drawn: about ${fmt(cost)} marks is over the ${fmt(MAX_PRIMITIVES)} limit.\n` +
-        `Lower "Marks per petal" or "Density ×".${current ? ' Still showing the last look that fit.' : ''}`;
+        `Lower "Marks per bloom" or "Density ×".${current ? ' Still showing the last look that fit.' : ''}`;
       refreshInfo();
       return;
     }
     blocked = null;
     current?.dispose();
     root.clear();
+    const start = performance.now();
     current = buildBouquet(look, settings, c);
-    shown = { look, blooms: c.blooms };
+    shown = { look, blooms: c.blooms, ms: performance.now() - start };
     root.add(current.group);
     refreshInfo();
   }

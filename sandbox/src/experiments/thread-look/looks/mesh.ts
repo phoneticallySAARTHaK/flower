@@ -1,106 +1,74 @@
 /**
- * Solid mesh: each petal as a triangle mesh. The colour comes from a texture of the printed pattern; the
- * dots come from cutting (u, v) into cells about one dot across and giving each cell its own grain and
- * sparkle in the fragment shader.
+ * Solid mesh: each surface as a triangle mesh with its printed colour baked into the corners (both
+ * faces). The dots come from cutting (s, v) into cells about one dot across and giving each cell its own
+ * grain and sparkle in the fragment shader.
  */
-import {
-  BufferAttribute,
-  BufferGeometry,
-  DataTexture,
-  DoubleSide,
-  LinearFilter,
-  Mesh,
-  MeshBasicNodeMaterial,
-  RGBAFormat,
-  SRGBColorSpace,
-} from 'three/webgpu';
-import { attribute, floor, step, texture, varying, vec2 } from 'three/tsl';
-import { hash, unculled } from '../gpu';
-import { type V3, cross, fmt, normalize, scale, sub } from '../math';
-import { PETALS_PER_BLOOM, type Petal, petalPoint, sampleSurface } from '../petals';
-import { baseColor, lightAt } from '../color';
+import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
+import { attribute, floor, positionGeometry, step, varying, vec2 } from 'three/tsl';
+import { facingColor, hash, unculled } from '../gpu';
+import { type V3, fmt, toLinear } from '../math';
+import { frame, type Measured, sampleSurfaces } from '../surface';
+import { lightAt } from '../color';
 import { defineLook } from '../look';
 
-/** The petals as one triangle mesh, with the dots and grain cut into cells in the fragment shader. */
-function petalMesh(petals: Petal[], dotsPerPetal: number): { mesh: Mesh; dispose(): void } {
-  const atlas = colorAtlas(petals);
-  const U = 120;
-  const V = 40;
-  const vertsPerPetal = (U + 1) * (V + 1);
-  const position = new Float32Array(petals.length * vertsPerPetal * 3);
-  const puv = new Float32Array(petals.length * vertsPerPetal * 2);
-  const auv = new Float32Array(petals.length * vertsPerPetal * 2);
-  const shade = new Float32Array(petals.length * vertsPerPetal);
+/** One mesh for every surface: a grid per surface (finer toward the outer edge, where rims and teeth are), colours baked per vertex. */
+function surfaceMesh(surfaces: Measured[], marks: number): Mesh {
+  let verts = 0;
+  for (const m of surfaces) verts += (m.surface.grid[0] + 1) * (m.surface.grid[1] + 1);
+  const position = new Float32Array(verts * 3);
+  const normals = new Float32Array(verts * 3);
+  const fronts = new Float32Array(verts * 3);
+  const backs = new Float32Array(verts * 3);
+  const cells = new Float32Array(verts * 2);
   const index: number[] = [];
+  // Grain cells about the size of the Dots look's spacing, so the two read alike.
+  const area = surfaces.reduce((sum, m) => sum + m.area, 0);
+  const cell = Math.sqrt(area / Math.max(marks, 1));
   const pos: V3 = [0, 0, 0];
-  const pu: V3 = [0, 0, 0];
-  const pv: V3 = [0, 0, 0];
+  const normal: V3 = [0, 0, 0];
+  const ts: V3 = [0, 0, 0];
+  const tv: V3 = [0, 0, 0];
+  const c: V3 = [0, 0, 0];
   let n = 0;
-  petals.forEach((p, pi) => {
-    const first = pi * vertsPerPetal;
-    for (let i = 0; i <= U; i++) {
-      for (let j = 0; j <= V; j++, n++) {
-        const u = Math.min(i / U, 0.999);
-        const v = (j / V) * 2 - 1;
-        petalPoint(p, u, v, pos);
-        petalPoint(p, u + 1e-3, v, pu);
-        petalPoint(p, u, v + (v > 0.99 ? -1e-3 : 1e-3), pv);
-        const normal = normalize(cross(sub(pu, pos), scale(sub(pv, pos), v > 0.99 ? -1 : 1)));
+  for (const m of surfaces) {
+    const [ns, nv] = m.surface.grid;
+    const first = n;
+    for (let i = 0; i <= ns; i++) {
+      const s = 1 - (1 - i / ns) ** 1.5;
+      for (let j = 0; j <= nv; j++, n++) {
+        const v = (j / nv) * 2 - 1;
+        frame(m.surface, s, v, pos, normal, ts, tv);
+        const light = lightAt(normal) * m.surface.light(s, v);
         position.set(pos, n * 3);
-        puv.set([u, v], n * 2);
-        auv.set([u, (p.k + (v + 1) / 2) / PETALS_PER_BLOOM], n * 2);
-        shade[n] = lightAt(normal, u);
-        if (i < U && j < V) {
-          const a = first + i * (V + 1) + j;
-          const b = a + V + 1;
+        normals.set(normal, n * 3);
+        m.surface.color(s, v, false, c);
+        fronts.set([toLinear(c[0]) * light, toLinear(c[1]) * light, toLinear(c[2]) * light], n * 3);
+        m.surface.color(s, v, true, c);
+        backs.set([toLinear(c[0]) * light, toLinear(c[1]) * light, toLinear(c[2]) * light], n * 3);
+        cells.set([(s * m.lengthS) / cell, (((v + 1) / 2) * m.lengthV) / cell], n * 2);
+        if (i < ns && j < nv) {
+          const a = first + i * (nv + 1) + j;
+          const b = a + nv + 1;
           index.push(a, b, a + 1, b, b + 1, a + 1);
         }
       }
     }
-  });
+  }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(position, 3));
-  geometry.setAttribute('puv', new BufferAttribute(puv, 2));
-  geometry.setAttribute('auv', new BufferAttribute(auv, 2));
-  geometry.setAttribute('shade', new BufferAttribute(shade, 1));
-  geometry.setIndex(index);
+  geometry.setAttribute('nrm', new BufferAttribute(normals, 3));
+  geometry.setAttribute('col', new BufferAttribute(fronts, 3));
+  geometry.setAttribute('colb', new BufferAttribute(backs, 3));
+  geometry.setAttribute('cell', new BufferAttribute(cells, 2));
+  geometry.setIndex(new BufferAttribute(new Uint32Array(index), 1));
 
-  // About as many cells per petal as the Dots look has dots, three times longer than wide.
-  const cellsAlong = Math.sqrt(dotsPerPetal * 3.3);
-  const cellsAcross = dotsPerPetal / cellsAlong;
   const material = new MeshBasicNodeMaterial({ side: DoubleSide });
-  const uvp = varying(attribute('puv', 'vec2'));
-  const cell = floor(vec2(uvp.x.mul(cellsAlong), uvp.y.add(1).mul(0.5).mul(cellsAcross)));
-  const grain = hash(cell).mul(0.3).add(0.85);
-  const sparkle = step(hash(cell.add(vec2(17.3, 5.1))), 0.04).mul(0.5).add(1);
-  material.colorNode = texture(atlas, varying(attribute('auv', 'vec2')))
-    .rgb.mul(varying(attribute('shade', 'float')))
-    .mul(grain)
-    .mul(sparkle);
-  return { mesh: unculled(new Mesh(geometry, material)), dispose: () => atlas.dispose() };
-}
-
-/** The printed pattern of the six petal positions, stacked: x is u, each band of rows is v for one k. */
-function colorAtlas(petals: Petal[]): DataTexture {
-  const W = 512;
-  const H = 128;
-  const data = new Uint8Array(W * H * PETALS_PER_BLOOM * 4);
-  const c: V3 = [0, 0, 0];
-  for (let k = 0; k < PETALS_PER_BLOOM; k++) {
-    const p = petals.find((q) => q.k === k)!;
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        baseColor(p, (x + 0.5) / W, ((y + 0.5) / H) * 2 - 1, c);
-        data.set([c[0] * 255, c[1] * 255, c[2] * 255, 255], ((k * H + y) * W + x) * 4);
-      }
-    }
-  }
-  const tex = new DataTexture(data, W, H * PETALS_PER_BLOOM, RGBAFormat);
-  tex.colorSpace = SRGBColorSpace;
-  tex.magFilter = LinearFilter;
-  tex.minFilter = LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
+  const color = facingColor(positionGeometry, attribute('nrm', 'vec3'), attribute('col', 'vec3'), attribute('colb', 'vec3'));
+  const at = floor(varying(attribute('cell', 'vec2')));
+  const grain = hash(at).mul(0.3).add(0.85);
+  const sparkle = step(hash(at.add(vec2(17.3, 5.1))), 0.04).mul(0.5).add(1);
+  material.colorNode = color.mul(grain).mul(sparkle);
+  return unculled(new Mesh(geometry, material));
 }
 
 export default defineLook({
@@ -111,13 +79,13 @@ export default defineLook({
   params: {},
   strands: 'lines',
   primitives: () => 0, // a fixed mesh; its size doesn't grow with the counts
-  build({ petals, dotsPerPetal, random, samples }) {
-    const { mesh, dispose } = petalMesh(petals, dotsPerPetal);
-    sampleSurface(petals, Math.round(dotsPerPetal / 14), random, (_p, _u, _v, pos) => {
+  build({ surfaces, marks, random, samples }) {
+    const mesh = surfaceMesh(surfaces, marks);
+    sampleSurfaces(surfaces, Math.round(marks / 14), random, (_surface, _s, _v, pos) => {
       samples.push([pos[0], pos[1], pos[2]]);
     });
     const tris = (mesh.geometry.getIndex()?.count ?? 0) / 3;
-    return { object: mesh, info: () => `${fmt(tris)} triangles, dots faked per pixel`, dispose };
+    return { object: mesh, info: () => `${fmt(tris)} triangles, dots faked per pixel` };
   },
   panel() {
     // Nothing to set: the mesh has no marks to size.

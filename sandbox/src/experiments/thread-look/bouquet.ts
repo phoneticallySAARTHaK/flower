@@ -1,10 +1,11 @@
 /**
- * Puts a bouquet together: the petals, one look's marks, the shared edge strands and the Backdrop.
+ * Puts a bouquet together: the carnations' surfaces, one look's marks, the shared edge strands and the Backdrop.
  * This is the one build path; the panel, the bar, the keys and the bench all go through it.
  */
 import { AdditiveBlending, type Blending, Group, type Mesh, NormalBlending } from 'three/webgpu';
 import { backdropLines, makeBackdrop } from './backdrop';
-import { BLOOM_LAYOUTS, PETALS_PER_BLOOM, makePetals } from './petals';
+import { carnationSurfaces } from './carnation/bloom';
+import { measure } from './surface';
 import { makeStrands, strandKind, strandLines, strandQuads } from './strands';
 import { uSway } from './sway';
 import { type Common, type Look, type LookSettings, MAX_PRIMITIVES } from './look';
@@ -22,9 +23,8 @@ export interface Built {
 
 /** Rough primitive count, to refuse a look that would be too big to generate. */
 export function primitives(look: Look, settings: LookSettings, common: Common): number {
-  const petals = common.blooms * PETALS_PER_BLOOM;
-  const marks = look.primitives({ petals, dotsPerPetal: common.dotsPerPetal, pixelRatio: common.pixelRatio }, settings);
-  return marks + petals * common.strandsPerPetal;
+  const marks = look.primitives({ marks: common.blooms * common.marksPerBloom, pixelRatio: common.pixelRatio }, settings);
+  return marks + common.blooms * common.strandsPerBloom;
 }
 
 export function tooBig(look: Look, settings: LookSettings, common: Common): boolean {
@@ -33,13 +33,13 @@ export function tooBig(look: Look, settings: LookSettings, common: Common): bool
 
 export function buildBouquet(look: Look, settings: LookSettings, common: Common): Built {
   const random = seededRandom(7);
-  const petals = makePetals(BLOOM_LAYOUTS[common.blooms]);
+  const surfaces = carnationSurfaces(common.flower, common.blooms).map(measure);
   const samples: V3[] = [];
   let i = 0;
   const marks = look.build(
     {
-      petals,
-      dotsPerPetal: common.dotsPerPetal,
+      surfaces,
+      marks: common.blooms * common.marksPerBloom,
       pixelRatio: common.pixelRatio,
       random,
       keepSample: (pos) => {
@@ -52,7 +52,7 @@ export function buildBouquet(look: Look, settings: LookSettings, common: Common)
 
   const group = new Group();
   group.add(marks.object);
-  const strands = makeStrands(petals, common.strandsPerPetal, random);
+  const strands = makeStrands(surfaces, common.blooms * common.strandsPerBloom, random);
   const strandObject =
     look.strands === 'tapered' ? strandQuads(strands, common.additive) : strandLines(strands, common.additive);
   group.add(strandObject);

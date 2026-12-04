@@ -30,8 +30,19 @@ export function normalize(a: number[]): V3 {
   return [a[0] / l, a[1] / l, a[2] / l];
 }
 
-export function toLinear(c: number): number {
+function toLinearExact(c: number): number {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+// A table, since a mark's colours need six of these and a bloom has hundreds of thousands of marks.
+const LINEAR_STEPS = 4096;
+const LINEAR = Float64Array.from({ length: LINEAR_STEPS + 1 }, (_, i) => toLinearExact(i / LINEAR_STEPS));
+
+/** sRGB (0–1) → linear, from a table with interpolation (error under 1e-6). */
+export function toLinear(c: number): number {
+  const f = Math.min(Math.max(c, 0), 1) * LINEAR_STEPS;
+  const i = Math.min(Math.floor(f), LINEAR_STEPS - 1);
+  return LINEAR[i] + (LINEAR[i + 1] - LINEAR[i]) * (f - i);
 }
 
 export function fmt(n: number): string {

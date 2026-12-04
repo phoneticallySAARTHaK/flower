@@ -1,6 +1,7 @@
 /** Small pieces every look's shaders and geometry share. */
 import { InstancedBufferGeometry, type Object3D, PlaneGeometry } from 'three/webgpu';
 import {
+  cameraPosition,
   cameraProjectionMatrix,
   dot,
   float,
@@ -9,10 +10,12 @@ import {
   max,
   mix,
   modelViewMatrix,
+  modelWorldMatrix,
   positionGeometry,
   screenDPR,
   select,
   sin,
+  varying,
   vec2,
   vec4,
   viewportSize,
@@ -58,4 +61,14 @@ export function segmentClip(a: N, b: N, widthPx: N): N {
 export function unculled<T extends Object3D>(object: T): T {
   object.frustumCulled = false; // instanced bounds are a single quad, not the whole cloud
   return object;
+}
+
+/**
+ * `front` or `back`, whichever face of the surface the camera sees at `pos` (both in the object's frame),
+ * judged by the surface normal. Worked out per corner and passed on to the pixels.
+ */
+export function facingColor(pos: N, normal: N, front: N, back: N): N {
+  const p = modelWorldMatrix.mul(vec4(pos, 1)).xyz;
+  const n = modelWorldMatrix.mul(vec4(normal, 0)).xyz;
+  return varying(select(dot(n, cameraPosition.sub(p)).greaterThanEqual(0), front, back)) as N;
 }

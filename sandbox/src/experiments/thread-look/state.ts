@@ -5,12 +5,16 @@
 import { numberParam } from '../../experiment';
 import { DEFAULT_LOOK } from './looks';
 import { type Common, type Look, type LookSettings, ORIGINAL } from './look';
+import { CARNATION_DEFAULTS, CARNATION_PARAMS, type CarnationSettings } from './carnation/settings';
 
 export interface State {
   /** The active look's key. */
   look: string;
   blooms: 1 | 3;
-  /** Dots per petal, before the density multiplier. */
+  /**
+   * Dots per bloom, before the density multiplier. A carnation hides most of its petal area under
+   * other petals, so it takes about five times the Original's count per bloom to look as dense.
+   */
   n: number;
   /** Density multiplier on every count: dots, strands and backdrop lines. */
   m: number;
@@ -21,11 +25,13 @@ export interface State {
   atY: number;
   /** Each look's own settings, by look key. Every look keeps its own, so switching doesn't disturb them. */
   settings: Record<string, LookSettings>;
+  /** The carnation's shape and colour. */
+  flower: CarnationSettings;
 }
 
 const DEFAULTS = {
   blooms: 1 as 1 | 3,
-  n: Math.round(ORIGINAL.points / 18),
+  n: Math.round((5 * ORIGINAL.points) / 3),
   m: 1,
   additive: false,
   sway: true,
@@ -39,6 +45,7 @@ export function defaultState(looks: Look[]): State {
     ...DEFAULTS,
     look: DEFAULT_LOOK,
     settings: Object.fromEntries(looks.map((l) => [l.key, { ...l.defaults }])),
+    flower: { ...CARNATION_DEFAULTS },
   };
 }
 
@@ -51,6 +58,9 @@ export function stateFromParams(params: URLSearchParams, looks: Look[]): State {
     for (const name of Object.keys(look.defaults)) {
       d.settings[look.key][name] = numberParam(params, look.params[name], look.defaults[name]);
     }
+  }
+  for (const name of Object.keys(CARNATION_DEFAULTS)) {
+    d.flower[name] = numberParam(params, CARNATION_PARAMS[name], CARNATION_DEFAULTS[name]);
   }
   return {
     ...d,
@@ -69,12 +79,13 @@ export function stateFromParams(params: URLSearchParams, looks: Look[]): State {
 export function commonFrom(state: State, pixelRatio: number): Common {
   return {
     blooms: state.blooms,
-    dotsPerPetal: Math.round(state.n * state.m),
-    strandsPerPetal: Math.round((ORIGINAL.strands / 18) * state.m),
+    marksPerBloom: Math.round(state.n * state.m),
+    strandsPerBloom: Math.round((ORIGINAL.strands / 3) * state.m),
     backdropPerBloom: Math.round((ORIGINAL.backdrop / 3) * state.m),
     additive: state.additive,
     sway: state.sway,
     pixelRatio,
+    flower: state.flower,
   };
 }
 
@@ -102,6 +113,9 @@ export function writeUrl(state: State, looks: Look[]): void {
     const value = state.settings[active.key][name];
     if (num(value) !== num(active.defaults[name])) url.searchParams.set(active.params[name], num(value));
   }
+  for (const name of Object.keys(CARNATION_DEFAULTS)) {
+    put(CARNATION_PARAMS[name], num(state.flower[name]) !== num(CARNATION_DEFAULTS[name]), num(state.flower[name]));
+  }
   // Keep the address readable: `?still` rather than `?still=`, and `at=1,2` rather than `at=1%2C2`.
   url.search = url.search.replace(/still=(&|$)/, 'still$1').replace(/%2C/gi, ',');
   history.replaceState(null, '', url);
@@ -109,7 +123,8 @@ export function writeUrl(state: State, looks: Look[]): void {
 
 /** Puts the defaults back in place (the panel's controls are bound to these very objects). */
 export function resetState(state: State, looks: Look[]): void {
-  const { settings, ...rest } = defaultState(looks);
+  const { settings, flower, ...rest } = defaultState(looks);
   Object.assign(state, rest);
+  Object.assign(state.flower, flower);
   for (const look of looks) Object.assign(state.settings[look.key], settings[look.key]);
 }

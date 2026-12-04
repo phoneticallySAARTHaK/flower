@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "shoot": "node scripts/shoot.mjs",
-    "bench": "node scripts/bench.mjs"
+    "bench": "node scripts/bench.mjs",
+    "profile-marks": "node scripts/profile-marks.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

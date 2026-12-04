@@ -3,14 +3,15 @@
  * The panel, the switcher bar, the arrow keys, the URL and the bench all read that list, so a new look
  * is one new file plus one line there.
  *
- * A look decides how the petals' colour is put on screen (dots, stitches, a mesh). Everything
- * else is shared and handed to it: the petal surface and how to sample it, colours and lighting, the
- * edge strands, the Backdrop and sway.
+ * A look decides how the surfaces' colour is put on screen (dots, stitches, a mesh). Everything
+ * else is shared and handed to it: the flower's surfaces and how to sample them, colours and lighting,
+ * the edge strands, the Backdrop and sway.
  */
 import type { Object3D } from 'three/webgpu';
 import type GUI from 'three/addons/libs/lil-gui.module.min.js';
 import type { V3 } from './math';
-import type { Petal } from './petals';
+import type { Measured } from './surface';
+import type { CarnationSettings } from './carnation/settings';
 import type { StrandStyle } from './strands';
 
 /** The Original's whole-bouquet counts, from the research on its code. */
@@ -24,19 +25,23 @@ export type LookSettings = Record<string, number>;
 /** What every look is built for: the counts and the screen. Not specific to any look. */
 export interface Common {
   blooms: 1 | 3;
-  /** Marks (dots) per petal, density multiplier already applied. A look turns this into its own count. */
-  dotsPerPetal: number;
-  strandsPerPetal: number;
+  /** Marks (dots) per bloom, density multiplier already applied. A look turns this into its own count. */
+  marksPerBloom: number;
+  strandsPerBloom: number;
   backdropPerBloom: number;
   additive: boolean;
   sway: boolean;
   pixelRatio: number;
+  /** The flower's shape and colour settings. */
+  flower: CarnationSettings;
 }
 
 /** What a look gets to build from. */
 export interface BuildInput {
-  petals: Petal[];
-  dotsPerPetal: number;
+  /** Every surface of every bloom, measured, so marks can be shared out by area. */
+  surfaces: Measured[];
+  /** Marks (dots) for the whole bouquet; a look turns this into its own count. */
+  marks: number;
   pixelRatio: number;
   /** One seeded random stream, shared with the strands and the Backdrop so a build is repeatable. */
   random: () => number;
@@ -72,7 +77,7 @@ export interface Look<S extends LookSettings = LookSettings> {
   strands: StrandStyle;
   build(input: BuildInput, settings: S): BuiltLook<S>;
   /** Roughly how many marks this look makes, for the MAX_PRIMITIVES check. */
-  primitives(counts: { petals: number; dotsPerPetal: number; pixelRatio: number }, settings: S): number;
+  primitives(counts: { marks: number; pixelRatio: number }, settings: S): number;
   /**
    * This look's section of the control panel. `folder` is shown only while the look is active; add
    * controls to it that edit `settings`, and call `on.live()` for a change that needs no rebuild, or
