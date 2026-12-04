@@ -8,9 +8,9 @@ Vite + TypeScript + three.js (r187). It uses the WebGPU renderer, which falls ba
 
 ```sh
 cd sandbox
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-check, then a production build in dist/
+pnpm install
+pnpm dev           # http://localhost:5173
+pnpm build         # type-check, then a production build in dist/
 ```
 
 ## Page settings (query string)
@@ -33,7 +33,7 @@ npm run build      # type-check, then a production build in dist/
 
 ## Reading the numbers
 
-- The HUD's first line names the backend, and for WebGPU the adapter. **"WebGPU (SOFTWARE: google swiftshader)"** means the browser gave you its CPU fallback, which is very slow. In Brave/Chrome on Linux, add `--enable-features=Vulkan` on the command line to get the real GPU.
+- The HUD's first line names the backend, and for WebGPU the adapter. In Brave/Chrome on Linux, WebGPU is off by default. Launching with `--enable-features=Vulkan` gives hardware WebGPU, and no `brave://flags` are needed. **"WebGPU (SOFTWARE: google swiftshader)"** means the browser gave you its CPU fallback (that's what `#enable-unsafe-webgpu` does without Vulkan), which is very slow.
 - FPS can't go above the screen's refresh rate, so on a 60 Hz screen it reads about 60 whether a frame takes 3 ms or 15 ms. Use `?gputime`, or raise `?n=` until FPS drops, to see the headroom.
 - Chromium drops a window that is hidden or behind other windows to 1 frame per second. Keep the window in front while measuring.
 
