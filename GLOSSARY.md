@@ -52,6 +52,16 @@ _Avoid_: connections, background lines, CONN
 How the bouquet sways and turns over time.
 _Avoid_: animation, physics
 
+**Soundtrack**:
+Optional background music that plays alongside the bouquet. It doesn't react to the bouquet or drive it.
+_Avoid_: audio, music module
+
+## Around the modules
+
+**Control panel**:
+The in-page panel for changing settings while the bouquet runs. It has one section per swappable module, and each module brings its own section.
+_Avoid_: GUI, settings menu, debug panel
+
 **Petal toolkit**:
 Shared building blocks for species whose blooms are petals arranged around a centre (lily, carnation, tulip, rose, daisy). Species of any other shape bring their own generator.
 _Avoid_: generic flower, base species
