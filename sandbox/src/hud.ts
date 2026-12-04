@@ -53,7 +53,7 @@ export class Hud {
     element.replaceChildren(this.text);
   }
 
-  /** Adds the experiment picker and the WebGL2 toggle. Built once so an open dropdown isn't reset. */
+  /** Adds the experiment picker, the WebGL2 toggle and a link to the guide. Built once so an open dropdown isn't reset. */
   addControls(experiments: string[], current: string): void {
     const select = document.createElement('select');
     for (const name of experiments) select.add(new Option(name, name, false, name === current));
@@ -68,8 +68,14 @@ export class Hud {
       reloadWith((p) => (forced ? p.delete('webgl') : p.set('webgl', '')));
     });
 
+    // The guide to every setting, for people and AI agents (public/guide.md).
+    const guide = document.createElement('a');
+    guide.href = 'guide.md';
+    guide.target = '_blank';
+    guide.textContent = 'guide';
+
     const box = document.createElement('div');
-    box.append(select, '  ', toggle);
+    box.append(select, '  ', toggle, '  ', guide);
     this.element.append(box);
   }
 

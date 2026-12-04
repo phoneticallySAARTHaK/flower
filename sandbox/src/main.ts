@@ -23,16 +23,22 @@ async function main(): Promise<void> {
   const params = new URLSearchParams(location.search);
   const forceWebGL = params.has('webgl');
   const gpuTimeRequested = params.has('gputime');
+  // ?clean: only the picture, with no HUD, panel or bar over it (for screenshots).
+  document.body.classList.toggle('clean', params.has('clean'));
 
   // --- Renderer: WebGPU when the browser offers it, otherwise three.js falls back to WebGL2 itself.
-  const renderer = new WebGPURenderer({ forceWebGL, trackTimestamp: gpuTimeRequested });
+  const renderer = new WebGPURenderer({
+    forceWebGL,
+    trackTimestamp: gpuTimeRequested,
+    antialias: params.has('aa'),
+  });
   renderer.setPixelRatio(numberParam(params, 'dpr', window.devicePixelRatio));
   await renderer.init();
   const backend = describeBackend(renderer, forceWebGL);
   console.info(`[sandbox] backend: ${backend}`);
 
   // --- Experiment
-  const name = params.get('exp') || 'test-cloud';
+  const name = params.get('exp') || 'thread-look';
   const load = experiments[`./experiments/${name}.ts`];
   if (!load) throw new Error(`No experiment "${name}". Available: ${experimentNames.join(', ')}`);
   const experiment = await (await load()).default({ renderer, params, canvas: renderer.domElement });
