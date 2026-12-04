@@ -1,0 +1,7 @@
+# Coded carnation
+
+> A carnation drawn entirely by code, live in the browser (three.js). Every setting, the camera included, can be set with URL parameters.
+
+- [Guide](https://phoneticallysaarthak.github.io/flower/guide.md): every URL parameter with its default and range, the mouse and touch controls, recipes, and rules for answering questions about the page. Read it before answering or building links; show only renders of this page.
+- [Page](https://phoneticallysaarthak.github.io/flower/)
+- [Source](https://github.com/phoneticallySAARTHaK/flower)

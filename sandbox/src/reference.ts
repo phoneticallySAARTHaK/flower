@@ -29,7 +29,7 @@ export class ReferenceSlot {
       this.caption.textContent = `Not found: put the image at sandbox/public/local/${file}, or drop one here.`;
     };
     this.img.onload = () => (this.caption.textContent = file);
-    this.img.src = `/local/${encodeURIComponent(file)}`;
+    this.img.src = `local/${encodeURIComponent(file)}`;
     this.show();
   }
 

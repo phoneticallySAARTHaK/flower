@@ -13,6 +13,8 @@ pnpm dev           # http://localhost:5173
 pnpm build         # type-check, then a production build in dist/
 ```
 
+It is also live at <https://phoneticallysaarthak.github.io/flower/>, rebuilt from `main` by `.github/workflows/pages.yml` on every push. [`public/guide.md`](public/guide.md) (served at <https://phoneticallysaarthak.github.io/flower/guide.md>) explains every setting and control, for people and for AI agents asked about the page. Keep it in step with the settings.
+
 With `pnpm dev` running, two scripts drive headless Brave on the hardware GPU (`CHROMIUM=<path>` picks another Chromium):
 
 ```sh
@@ -29,18 +31,19 @@ Results saved before the looks were split into modules use the old labels: A = D
 
 | Setting | Effect |
 | --- | --- |
-| `?exp=<name>` | Which experiment runs: a file in `src/experiments/`. Default `test-cloud`. The HUD's dropdown does the same. |
+| `?exp=<name>` | Which experiment runs: a file in `src/experiments/`. Default `thread-look`. The HUD's dropdown does the same. |
+| `?clean` | Only the picture: no HUD, control panel or bar (for screenshots). |
 | `?webgl` | Force the WebGL2 backend. The HUD's "force WebGL2" link toggles it. |
 | `?gputime` | Show GPU time per frame from timestamp queries, where the browser supports them. |
 | `?aspect=9:16` | Canvas shape. Default is the Original's screencast frame, 631:898. |
 | `?height=800` | Fix the canvas height in CSS pixels, for repeatable measurements. Default: as tall as the window allows. |
 | `?dpr=1` | Pixel ratio. Default is the screen's. |
 | `?aa` | Turn on multisample antialiasing (MSAA), as the Original does. Off by default. |
-| `?ref` or `?ref=<file>` | Show a reference image beside the canvas, from `public/local/` (default `original-0m03.png`). |
+| `?ref` or `?ref=<file>` | Show a reference image beside the canvas, from `public/local/` (default `original-0m03.png`). Local only: `public/local/` is never deployed. |
 
 `test-cloud` also takes `?n=` (point count, default 200000) and `?size=` (point size in CSS px, default 2).
 
-`thread-look` (prototype for "Which rendering technique gives the thread look?" and "How do we generate the carnation bloom's shape?") takes `?variant=red|white-red` (the bar), `?look=mesh|stitches|dots`, `?n=` (marks per bloom), `?m=`, `?size=`, `?sw=`, `?blend=add`, `?still`, `?zoom=` with `?at=x,y`, and `?bench` (all looks, or `?bench=stitches`). The carnation takes `?form=1` (spray), `?petals=`, `?open=`, `?frill=`, `?teeth=`, `?cut=`, `?rings=1`, `?colour=0..4`, `?calyx=` and `?seed=`. A control panel (top right) has a slider for each of them except `?bench` and keeps the URL in step, so a look you like can be copied.
+`thread-look` (prototype for "Which rendering technique gives the thread look?" and "How do we generate the carnation bloom's shape?") takes `?variant=red|white-red` (the bar) and `?look=mesh|stitches|dots`. The carnation takes `?form=`, `?petals=`, `?open=`, `?frill=`, `?teeth=`, `?cut=`, `?rings=`, `?colour=`, `?calyx=` and `?seed=`. Lighting takes `?sun=`, `?skylight=`, `?backlight=`, `?contrast=`, `?floor=`, `?bounce=` and `?bg=rrggbb,rrggbb`. The camera takes `?zoom=`, `?turn=`, `?tilt=` and `?at=x,y[,z]`. There are also `?n=`, `?m=`, `?size=`, `?sw=`, `?blend=add`, `?still` and `?bench` (all looks, or `?bench=stitches`). A control panel (top right) has a control for each of them except `?bench`. Dragging on the picture moves the camera. The URL is kept in step once changes pause, so a view you like can be copied. Ranges live next to each setting and are shared by the panel and the URL; `public/guide.md` lists them all.
 
 Each look is its own file in `src/experiments/thread-look/looks/`, listed in `looks/index.ts`. To add one, write a file that default-exports a `Look` (see `thread-look/look.ts`: key, name, one-line description, settings, `build`, `primitives`, and its own panel section) and add one line to the registry. The panel, the switcher bar, the arrow keys, the URL and the bench pick it up. A look only sees surfaces (`thread-look/surface.ts`: a point, colour and light for each (s, v)); the carnation's petals, calyx, epicalyx and stem are surfaces built in `thread-look/carnation/`. Colours, edge strands, Backdrop and sway are shared files next to it. The comment at the top of `src/experiments/thread-look.ts` explains the layout and each setting.
 
