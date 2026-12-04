@@ -1,16 +1,12 @@
 # flower
 
-Procedural flowers rendered as an embroidered-thread look. The project rebuilds an existing coded lily bouquet, then adapts the technique to other species, starting with carnations.
+Procedural flowers in an embroidered-thread look, starting with carnations. The look comes from an existing coded lily bouquet, the Original.
 
 ## The work
 
 **Original**:
-The coded Stargazer-lily bouquet shown in the source screencast. It's the visual target being rebuilt.
+The coded Stargazer-lily bouquet shown in the source screencast. It's where the thread look came from: a reference, not a target to match.
 _Avoid_: the video, the reference, the demo
-
-**Reconstruction**:
-Our lily bouquet, built to match the Original at a glance in a side-by-side comparison.
-_Avoid_: clone, copy, port
 
 ## The bouquet
 
