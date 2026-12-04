@@ -1,12 +1,16 @@
-/** The floating prototype bar: ← look →, plus the arrow keys. It steps through the registry in order. */
-import type { Look } from './look';
+/** The floating prototype bar: ← item →, plus the arrow keys. It steps through the items in order. */
+export interface BarItem {
+  key: string;
+  name: string;
+  description: string;
+}
 
 export interface Switcher {
   set(key: string): void;
   hide(): void;
 }
 
-export function switcherBar(looks: Look[], onChange: (key: string) => void): Switcher {
+export function switcherBar(looks: BarItem[], onChange: (key: string) => void): Switcher {
   const style = document.createElement('style');
   style.textContent = `
     .look-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;

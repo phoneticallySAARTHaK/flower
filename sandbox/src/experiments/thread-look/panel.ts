@@ -142,7 +142,7 @@ export function controlPanel(state: State, looks: Look[], on: PanelActions): { s
     'Where the camera looks, up or down.',
   );
 
-  tip(gui.add({ reset: () => on.reset() }, 'reset').name('Reset'), 'Back to the defaults: a standard red carnation, the Stitches look, one bloom, the Original-sized counts.');
+  tip(gui.add({ reset: () => on.reset() }, 'reset').name('Reset'), 'Back to the defaults: the Red variant, the Solid mesh look, one bloom.');
 
   /** Refreshes the controls from the state, and shows only the active look's section (none if it has no controls). */
   const sync = (): void => {

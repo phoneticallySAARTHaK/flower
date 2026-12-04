@@ -40,8 +40,10 @@ export interface PetalSpec {
 }
 
 const STEPS = 48;
-// Ruffle levels: waves across the blade, each level 3.2× finer (the ratio measured for buckled edges).
-const WAVES = [2.2, 2.2 * 3.2, 2.2 * 3.2 * 3.2];
+// Ruffle levels: waves across the blade, and each level's height as a fraction of its wavelength. The broad
+// fold is gentle; the finer levels crinkle only the outer part, so the petal reads as soft cloth, not folded paper.
+const WAVES = [3, 12, 30];
+const HEIGHT = [0.03, 0.3, 0.2];
 
 function hash(k: number, seed: number): number {
   const x = Math.sin(k * 127.1 + seed * 311.7) * 43758.5453;
@@ -100,7 +102,8 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
     return depths[k] * (1 - Math.abs(2 * (x - Math.floor(x)) - 1));
   };
   /** Where the rim is at v, as a fraction of the petal's length: a gentle arc, cut by the teeth. */
-  const rimU = (v: number): number => 1 - bladeFrac * (0.12 * v * v + notch(v));
+  // The arc is round right to the sides (1 − √(1 − v²)), so the blade has no corners to stick out as spikes.
+  const rimU = (v: number): number => 1 - bladeFrac * (0.4 * (1 - Math.sqrt(1 - Math.min(v * v, 1))) + notch(v));
   const uAt = (s: number, v: number): number => u0 + s * (rimU(v) - u0);
 
   return {
@@ -116,13 +119,15 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
       const x = hw * v;
       // Offset along the petal's normal: cupping, then the ruffles.
       const bf = Math.max(0, (u - uc) / (1 - uc));
-      let n = p.cup * hw * v * v;
-      // Each level fades in toward the rim as bf^(1.2 + k).
-      let fade = bf > 0 ? bf ** 1.2 : 0;
-      for (let k = 0; k < WAVES.length; k++, fade *= bf) {
-        const amplitude = (0.3 * hw) / WAVES[k]; // 0.15 × wavelength, where a wavelength is 2·hw / waves
+      // Cupped, and rolled a little about the midrib so each side tucks under one neighbour and over the other, like shingles.
+      let n = p.cup * hw * v * v + 0.12 * hw * v * bf;
+      // The blade stays smooth and cupped for most of its length; the ruffles live in the outer part, the finer
+      // ones nearer the edge. Folds that ran the whole length would meet at the claw like a paper fan's pleats.
+      const fades = [smooth(0.3, 1, bf), smooth(0.6, 1, bf) ** 1.2, smooth(0.75, 1, bf) ** 1.5];
+      for (let k = 0; k < WAVES.length; k++) {
+        const amplitude = (HEIGHT[k] * 2 * hw) / WAVES[k];
         // The phase drifts along the blade, so the folds run slantwise and crumple rather than lie in straight pleats.
-        n += p.frill * amplitude * fade * Math.sin(Math.PI * WAVES[k] * v + phases[k] + 3 * (k + 1) * bf);
+        n += p.frill * amplitude * fades[k] * Math.sin(Math.PI * WAVES[k] * v + phases[k] + 2.5 * (k + 1) * bf);
       }
       const rr = p.r0 + r - n * Math.cos(th);
       const zz = p.z0 + z + n * Math.sin(th);
@@ -141,6 +146,7 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
     size: p.blade,
     fuzz: 1,
     closed: false,
-    grid: [28, Math.max(48, Math.round(p.teeth * 8))],
+    // Fine enough across for about ten points per finest crinkle.
+    grid: [36, Math.max(280, Math.round(p.teeth * 10))],
   };
 }

@@ -75,6 +75,8 @@ export interface Look<S extends LookSettings = LookSettings> {
   params: Record<keyof S, string>;
   /** How the edge strands are drawn with this look. */
   strands: StrandStyle;
+  /** False to draw no Backdrop with this look (default true). */
+  backdrop?: boolean;
   build(input: BuildInput, settings: S): BuiltLook<S>;
   /** Roughly how many marks this look makes, for the MAX_PRIMITIVES check. */
   primitives(counts: { marks: number; pixelRatio: number }, settings: S): number;

@@ -6,6 +6,7 @@ import { numberParam } from '../../experiment';
 import { DEFAULT_LOOK } from './looks';
 import { type Common, type Look, type LookSettings, ORIGINAL } from './look';
 import { CARNATION_DEFAULTS, CARNATION_PARAMS, type CarnationSettings } from './carnation/settings';
+import { DEFAULT_VARIANT, variantOf } from './carnation/variants';
 
 export interface State {
   /** The active look's key. */
@@ -25,6 +26,8 @@ export interface State {
   atY: number;
   /** Each look's own settings, by look key. Every look keeps its own, so switching doesn't disturb them. */
   settings: Record<string, LookSettings>;
+  /** Which reference photo's flower the bar is on; `flower` starts from its settings. */
+  variant: string;
   /** The carnation's shape and colour. */
   flower: CarnationSettings;
 }
@@ -45,7 +48,8 @@ export function defaultState(looks: Look[]): State {
     ...DEFAULTS,
     look: DEFAULT_LOOK,
     settings: Object.fromEntries(looks.map((l) => [l.key, { ...l.defaults }])),
-    flower: { ...CARNATION_DEFAULTS },
+    variant: DEFAULT_VARIANT,
+    flower: { ...variantOf(DEFAULT_VARIANT).flower },
   };
 }
 
@@ -59,8 +63,11 @@ export function stateFromParams(params: URLSearchParams, looks: Look[]): State {
       d.settings[look.key][name] = numberParam(params, look.params[name], look.defaults[name]);
     }
   }
+  // The carnation starts from the variant's settings; the URL holds only what differs from them.
+  const variant = variantOf(params.get('variant') ?? DEFAULT_VARIANT);
+  d.variant = variant.key;
   for (const name of Object.keys(CARNATION_DEFAULTS)) {
-    d.flower[name] = numberParam(params, CARNATION_PARAMS[name], CARNATION_DEFAULTS[name]);
+    d.flower[name] = numberParam(params, CARNATION_PARAMS[name], variant.flower[name]);
   }
   return {
     ...d,
@@ -99,6 +106,7 @@ export function writeUrl(state: State, looks: Look[]): void {
     else url.searchParams.delete(key);
   };
   put('look', state.look !== d.look, state.look);
+  put('variant', state.variant !== d.variant, state.variant);
   put('blooms', state.blooms !== d.blooms, String(state.blooms));
   put('n', num(state.n) !== num(d.n), num(state.n));
   put('m', num(state.m) !== num(d.m), num(state.m));
@@ -113,8 +121,9 @@ export function writeUrl(state: State, looks: Look[]): void {
     const value = state.settings[active.key][name];
     if (num(value) !== num(active.defaults[name])) url.searchParams.set(active.params[name], num(value));
   }
+  const preset = variantOf(state.variant).flower;
   for (const name of Object.keys(CARNATION_DEFAULTS)) {
-    put(CARNATION_PARAMS[name], num(state.flower[name]) !== num(CARNATION_DEFAULTS[name]), num(state.flower[name]));
+    put(CARNATION_PARAMS[name], num(state.flower[name]) !== num(preset[name]), num(state.flower[name]));
   }
   // Keep the address readable: `?still` rather than `?still=`, and `at=1,2` rather than `at=1%2C2`.
   url.search = url.search.replace(/still=(&|$)/, 'still$1').replace(/%2C/gi, ',');

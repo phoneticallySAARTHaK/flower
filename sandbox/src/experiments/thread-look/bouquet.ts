@@ -24,7 +24,11 @@ export interface Built {
 /** Rough primitive count, to refuse a look that would be too big to generate. */
 export function primitives(look: Look, settings: LookSettings, common: Common): number {
   const marks = look.primitives({ marks: common.blooms * common.marksPerBloom, pixelRatio: common.pixelRatio }, settings);
-  return marks + common.blooms * common.strandsPerBloom;
+  return marks + strandCount(look, common);
+}
+
+function strandCount(look: Look, common: Common): number {
+  return look.strands === 'none' ? 0 : common.blooms * common.strandsPerBloom;
 }
 
 export function tooBig(look: Look, settings: LookSettings, common: Common): boolean {
@@ -52,25 +56,30 @@ export function buildBouquet(look: Look, settings: LookSettings, common: Common)
 
   const group = new Group();
   group.add(marks.object);
-  const strands = makeStrands(surfaces, common.blooms * common.strandsPerBloom, random);
+  const strands = makeStrands(surfaces, strandCount(look, common), random);
   const strandObject =
-    look.strands === 'tapered' ? strandQuads(strands, common.additive) : strandLines(strands, common.additive);
-  group.add(strandObject);
-  const backdrop = makeBackdrop(samples, common.backdropPerBloom * common.blooms, random);
-  group.add(backdropLines(backdrop));
+    look.strands === 'none'
+      ? null
+      : look.strands === 'tapered'
+        ? strandQuads(strands, common.additive)
+        : strandLines(strands, common.additive);
+  if (strandObject) group.add(strandObject);
+  const backdrop = makeBackdrop(samples, look.backdrop === false ? 0 : common.backdropPerBloom * common.blooms, random);
+  if (backdrop.count) group.add(backdropLines(backdrop));
   uSway.value = common.sway ? 1 : 0;
 
   return {
     group,
     describe(cur, s) {
-      return (
-        `${look.name}: ${marks.info(s)}, ${fmt(strands.count)} strands (${strandKind(look.strands)}` +
-        `${cur.additive ? ', additive' : ''}), ${fmt(backdrop.count)} backdrop lines`
-      );
+      const parts = [marks.info(s)];
+      if (strandObject) parts.push(`${fmt(strands.count)} strands (${strandKind(look.strands)}${cur.additive ? ', additive' : ''})`);
+      if (backdrop.count) parts.push(`${fmt(backdrop.count)} backdrop lines`);
+      return `${look.name}: ${parts.join(', ')}`;
     },
     applyLive(cur, s) {
       marks.applyLive?.(s);
       uSway.value = cur.sway ? 1 : 0;
+      if (!strandObject) return;
       const material = (strandObject as Mesh).material as { blending: Blending; needsUpdate: boolean };
       const blending = cur.additive ? AdditiveBlending : NormalBlending;
       if (material.blending !== blending) {

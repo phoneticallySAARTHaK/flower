@@ -10,4 +10,4 @@ import stitches from './stitches';
 export const LOOKS: Look[] = [dots, stitches, mesh];
 
 /** The look shown when the URL doesn't name one. */
-export const DEFAULT_LOOK = 'stitches';
+export const DEFAULT_LOOK = 'mesh';

@@ -37,15 +37,15 @@ export interface Form {
   calyxRadius: number;
   /** How long the inner petals stay upright as the bloom opens: above 1 keeps a high centre, below 1 opens flat. */
   centre: number;
-  /** The innermost blade's length as a fraction of the outermost's. */
+  /** Inner petals' length as a share of the way out to the bloom's ball (outer petals reach it). */
   innerBlade: number;
 }
 
 export const FORMS: Form[] = [
   // One ~8 cm bloom per stem, 40–87 petals reported; high-centred, depth/diameter about 0.7.
-  { name: 'Standard', diameter: 2, petals: 60, teeth: 18, calyxRadius: 0.14, centre: 1.7, innerBlade: 0.42 },
+  { name: 'Standard', diameter: 2, petals: 60, teeth: 18, calyxRadius: 0.14, centre: 1.7, innerBlade: 0.75 },
   // Several ~5 cm blooms per stem, 26–33 petals; flatter, depth/diameter about 0.5.
-  { name: 'Spray', diameter: 1.35, petals: 30, teeth: 14, calyxRadius: 0.1, centre: 0.9, innerBlade: 0.5 },
+  { name: 'Spray', diameter: 1.35, petals: 30, teeth: 14, calyxRadius: 0.1, centre: 0.9, innerBlade: 0.6 },
 ];
 
 export const PATTERNS = ['Red', 'Pink', 'Picotee (dark edge)', 'White rim', 'Red base'];
@@ -56,8 +56,8 @@ export const CARNATION_DEFAULTS: CarnationSettings = {
   opening: 0.75,
   frill: 1,
   teeth: FORMS[0].teeth,
-  cut: 0.045,
-  rings: 0,
+  cut: 0.03,
+  rings: 1,
   pattern: 0,
   calyx: 2.6,
   seed: 1,

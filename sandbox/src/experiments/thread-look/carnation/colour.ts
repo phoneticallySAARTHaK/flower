@@ -19,6 +19,7 @@ const BASE = hex('#EDE9DC'); // the greenish white at the foot of a petal
 const WHITE = hex('#F7F3EE');
 const BLUSH = hex('#FBE4E6');
 const PURPLE = hex('#7E1F5E');
+const CRIMSON = hex('#D0204A');
 
 export const CALYX_DARK = hex('#5C754D');
 export const CALYX_LIGHT = hex('#B2C36E');
@@ -63,10 +64,10 @@ export function petalColor(pattern: number, s: number, rim: number, v: number, b
       break;
     }
     case 4: {
-      // White with a red flush at the base that runs out along the veins.
+      // White with a crimson heart that runs out along the veins, reaching the visible part of the petal; the edge stays white.
       mix3(WHITE, BLUSH, 0.15, out);
-      const reach = 0.25 + 0.3 * st;
-      mix3(out, RED, smooth(reach, reach - 0.15, s) * (back ? 0.25 : 1), out);
+      const reach = 0.8 + 0.35 * st;
+      mix3(out, CRIMSON, smooth(reach, reach - 0.25, s) * smooth(0.02, 0.1, rim) * (back ? 0.3 : 1), out);
       break;
     }
     default: // solid red

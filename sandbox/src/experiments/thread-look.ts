@@ -2,15 +2,17 @@
  * PROTOTYPE, throwaway. Tickets: "Which rendering technique gives the thread look?" and "How do we
  * generate the carnation bloom's shape?"
  *
- * A coded carnation, drawn three ways, each one a "look" in its own file. Switch with
- * `?look=<key>`, the control panel (top right), the bar at the bottom of the page, or the ← → keys:
+ * A coded carnation in variants modelled on the reference photos (thread-look/carnation/variants.ts),
+ * stepped through with the bar at the bottom of the page, the ← → keys or `?variant=red|white-red`.
+ * It can be drawn three ways, each one a "look" in its own file, picked with `?look=<key>` or the
+ * control panel (top right). Solid mesh is the default:
  *
- *   stitches  Stitches (the default): short instanced quads laid along each surface like long-and-short
+ *   stitches  Stitches: short instanced quads laid along each surface like long-and-short
  *             stitches, and edge strands as tapered quads that can be wider than 1 px and still blend.
  *   dots      Dots: square dots drawn as instanced quads sized in pixels, plus 1 px blended strands on
  *             the petal edges. The Original's recipe, rebuilt for three.js's WebGPU renderer.
- *   mesh      Solid mesh: one triangle mesh per surface, with the dots and grain faked in the fragment
- *             shader, and the same 1 px strands.
+ *   mesh      Solid mesh (the default): one smooth triangle mesh per surface, lit by a key light with soft
+ *             shadows, a sky fill and a rim light, with a velvet sheen; no strands and no Backdrop.
  *
  * Every look also draws the Backdrop: 1 px grey lines at alpha 0.2 behind the bloom.
  *
@@ -57,7 +59,7 @@
  *                table of median frame rates. ?bench=stitches (or ?bench=dots,mesh) runs only those
  *                (scripts/bench.mjs runs each look in a fresh page, so no look pays for freeing the one before it)
  */
-import { Group, PerspectiveCamera, Scene } from 'three/webgpu';
+import { Group, PCFSoftShadowMap, PerspectiveCamera, Scene } from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Experiment, ExperimentFactory } from '../experiment';
 import { Bench } from './thread-look/bench';
@@ -68,11 +70,15 @@ import { fmt } from './thread-look/math';
 import { controlPanel } from './thread-look/panel';
 import { type State, commonFrom, resetState, stateFromParams, writeUrl } from './thread-look/state';
 import { switcherBar } from './thread-look/switcher';
+import { VARIANTS, variantOf } from './thread-look/carnation/variants';
 import { uTime } from './thread-look/sway';
 
 const threadLook: ExperimentFactory = ({ params, canvas, renderer }) => {
   const state = stateFromParams(params, LOOKS);
   const pixelRatio = renderer.getPixelRatio();
+  // Only Solid mesh is lit; its key light casts soft shadows so petals shade the ones beneath them.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
   const common = (): Common => commonFrom(state, pixelRatio);
   const activeLook = (): Look => LOOKS.find((l) => l.key === state.look)!;
   const benching = params.has('bench');
@@ -153,15 +159,24 @@ const threadLook: ExperimentFactory = ({ params, canvas, renderer }) => {
   };
   const setLook = (key: string): void => {
     state.look = key;
-    bar.set(key);
     panel?.sync();
     pending = true;
     rebuildNow();
     writeUrl(state, LOOKS);
   };
 
-  const bar = switcherBar(LOOKS, setLook);
-  bar.set(state.look);
+  // The bar steps through the variants (one per reference photo); the panel's Look menu picks the look.
+  const setVariant = (key: string): void => {
+    state.variant = key;
+    Object.assign(state.flower, variantOf(key).flower);
+    bar.set(key);
+    panel?.sync();
+    pending = true;
+    rebuildNow();
+    writeUrl(state, LOOKS);
+  };
+  const bar = switcherBar(VARIANTS, setVariant);
+  bar.set(state.variant);
   const panel = benching
     ? null // the panel would disturb the timings
     : controlPanel(state, LOOKS, {
@@ -175,7 +190,7 @@ const threadLook: ExperimentFactory = ({ params, canvas, renderer }) => {
         look: setLook,
         reset() {
           resetState(state, LOOKS);
-          bar.set(state.look);
+          bar.set(state.variant);
           panel?.sync();
           applyCamera();
           pending = true;

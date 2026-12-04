@@ -99,13 +99,20 @@ export function epicalyxSurface(c: CalyxSpec, k: number, place: Place): Surface 
   };
 }
 
+/** Where the stem's swollen joints (nodes) sit, as fractions of its length from the top. */
+const NODES = [0.36, 0.78];
+
 export function stemSurface(c: CalyxSpec, radius: number, length: number, place: Place): Surface {
   const z0 = -1.02 * c.length;
   return {
     point(s, v, out) {
       const phi = Math.PI * v; // s runs downward, so this keeps the front face outside
-      const r = radius * (1 + 0.5 * smooth(0.04, 0, s));
-      return place(r * Math.cos(phi), r * Math.sin(phi), z0 - s * length, out);
+      let node = 0;
+      for (const at of NODES) node += Math.exp(-(((s - at) / 0.014) ** 2));
+      // Flared under the epicalyx, a little thicker toward the foot, swollen at the joints.
+      const r = radius * (1 + 0.5 * smooth(0.04, 0, s) + 0.15 * s) * (1 + 0.25 * node);
+      const bow = 0.07 * length * s * s; // a gentle bow, not a ruler-straight stick
+      return place(r * Math.cos(phi) + bow, r * Math.sin(phi), z0 - s * length, out);
     },
     color(_s, v, _back, out) {
       return mix3(GLAUCOUS, CALYX_DARK, 0.25 * (0.5 + 0.5 * Math.sin(v * 19)), out);
@@ -116,6 +123,6 @@ export function stemSurface(c: CalyxSpec, radius: number, length: number, place:
     size: 0.5,
     fuzz: 0,
     closed: true,
-    grid: [40, 16],
+    grid: [160, 20],
   };
 }

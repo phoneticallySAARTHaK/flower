@@ -24,11 +24,12 @@ import { swayOffset } from './sway';
 /** Strand width in CSS px for the tapered style. A look that draws them tapered sets it. */
 export const uStrandWidth = uniform(1.2);
 
-export type StrandStyle = 'lines' | 'tapered';
+/** How a look draws the edge strands; 'none' draws none. */
+export type StrandStyle = 'lines' | 'tapered' | 'none';
 
 /** The words for the HUD. */
 export function strandKind(style: StrandStyle): string {
-  return style === 'tapered' ? `${uStrandWidth.value} px tapered` : '1 px';
+  return style === 'tapered' ? `${uStrandWidth.value} px tapered` : style === 'none' ? 'none' : '1 px';
 }
 
 export interface Strands {

@@ -40,6 +40,11 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
     spin: random() * Math.PI * 2,
   };
   const outerBlade = form.diameter / 2 - 0.9 * calyx.radius;
+  // The bloom is a ball: a petal leaving the calyx mouth at angle θ from the axis is as long as the way out to a
+  // sphere centred a little above the mouth, so upright inner petals are long enough to dome the top.
+  const R = form.diameter / 2;
+  const h = 0.25 * R;
+  const reach = (theta: number): number => h * Math.cos(theta) + Math.sqrt(R * R - (h * Math.sin(theta)) ** 2) - 0.9 * calyx.radius;
   // Outer petals go from upright in the bud to about 45°, 90° and 120° from the axis as the bloom opens.
   const outerAngle = mix(0.12, 2.15, o);
   const innerAngle = mix(0.03, 0.5, o);
@@ -61,7 +66,9 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
     const z0 = -0.8 * calyx.length + 0.05 * calyx.length * (1 - t);
     const mouth = calyx.radius * (0.3 + 0.6 * t);
     const hidden = Math.hypot(mouth - r0, z0);
-    const blade = outerBlade * (form.innerBlade + (1 - form.innerBlade) * t ** 0.75) * (0.92 + 0.16 * random()) * grow;
+    // Only a little jitter, so the layers stay in order and don't cut through each other.
+    const bladeAngle = mix(innerAngle, outerAngle, t ** form.centre) + 0.04 * (random() - 0.5);
+    const blade = reach(bladeAngle) * (form.innerBlade + (1 - form.innerBlade) * t) * (0.92 + 0.16 * random()) * grow;
     surfaces.push(
       petalSurface(
         {
@@ -70,14 +77,17 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
           z0,
           claw: hidden + 0.03 * outerBlade,
           blade,
-          halfWidth: blade * 0.62 * (0.92 + 0.16 * random()),
+          // Broad enough that neighbours overlap and hide each other's straight sides; only the ruffled rims show.
+          halfWidth: blade * 0.85 * (0.92 + 0.16 * random()),
           hidden,
           clawAngle: Math.atan2(mouth - r0, -z0),
-          bladeAngle: mix(innerAngle, outerAngle, t ** form.centre) + 0.1 * (random() - 0.5),
-          curl: 0.55 * o * t * t,
-          cup: 0.15 + 0.35 * (1 - t),
+          bladeAngle,
+          // Outer petals roll outward at the tip; inner ones fold in over the centre instead of leaving a hole.
+          curl: 0.55 * o * t * t - 1.1 * (1 - t) ** 2 * smooth(0.2, 0.7, o),
+          // Shallow: neighbouring layers sit only about a tenth of a unit apart, and deeper cups cut through them.
+          cup: 0.06 + 0.1 * (1 - t),
           // Inner petals are more crumpled than the broad outer ones.
-          frill: settings.frill * (1 + 1.4 * (1 - t)) * (0.8 + 0.4 * random()),
+          frill: settings.frill * (1 + 0.6 * (1 - t)) * (0.8 + 0.4 * random()),
           teeth: Math.max(4, Math.round(settings.teeth * Math.sqrt(blade / (outerBlade * grow)) * (0.85 + 0.3 * random()))),
           cut: settings.cut,
           pattern: settings.pattern,
