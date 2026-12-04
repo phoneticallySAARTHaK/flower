@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vite/
+.env*
+!.env.example
+
+# Third-party source media (the original screencast and frames pulled from it): kept local, never published
+*.mp4
+*.webm
+*.mov
+frames/
+frames_full/
+frames_code/

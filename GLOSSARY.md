@@ -1,0 +1,57 @@
+# flower
+
+Procedural flowers rendered as an embroidered-thread look. The project rebuilds an existing coded lily bouquet, then adapts the technique to other species, starting with carnations.
+
+## The work
+
+**Original**:
+The coded Stargazer-lily bouquet shown in the source screencast. It's the visual target being rebuilt.
+_Avoid_: the video, the reference, the demo
+
+**Reconstruction**:
+Our lily bouquet, built to match the Original at a glance in a side-by-side comparison.
+_Avoid_: clone, copy, port
+
+## The bouquet
+
+**Bouquet**:
+The whole composed piece: blooms, buds and leaves on stems that meet at one root.
+_Avoid_: scene, flower (for the whole piece)
+
+**Bloom**:
+One flower head placed in a bouquet, given by a centre, a facing direction, a size, and a state (open, wilting, or bud).
+_Avoid_: flower, head
+
+**Root**:
+The single point where every stem in a bouquet meets.
+_Avoid_: base, origin
+
+**Thread look**:
+The embroidered appearance: fibrous fuzzy edges, speckled markings, and fine strands instead of solid surfaces.
+_Avoid_: fur, glow, particle effect
+
+## Swappable modules
+
+**Species**:
+Everything that makes a bouquet a lily rather than a carnation: its bloom, bud, wilting variant, leaf shape, stem character, and palette.
+_Avoid_: flower type, plant, variety
+
+**Arrangement**:
+Where each bloom, bud and leaf sits in a bouquet, and where its root is.
+_Avoid_: layout, composition, scene
+
+**Renderer**:
+The module that turns a bouquet into the thread look on screen.
+_Avoid_: shader, stitch style, engine
+
+**Backdrop**:
+The faint grey threads strung horizontally behind the bouquet, between points on its surfaces that sit at the same height.
+_Avoid_: connections, background lines, CONN
+
+**Motion**:
+How the bouquet sways and turns over time.
+_Avoid_: animation, physics
+
+**Petal toolkit**:
+Shared building blocks for species whose blooms are petals arranged around a centre (lily, carnation, tulip, rose, daisy). Species of any other shape bring their own generator.
+_Avoid_: generic flower, base species
