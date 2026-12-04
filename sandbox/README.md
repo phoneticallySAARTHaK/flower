@@ -13,6 +13,13 @@ pnpm dev           # http://localhost:5173
 pnpm build         # type-check, then a production build in dist/
 ```
 
+With `pnpm dev` running, two scripts drive headless Brave on the hardware GPU (`CHROMIUM=<path>` picks another Chromium):
+
+```sh
+pnpm shoot <name>=<query> ...   # screenshots into shots/ (gitignored: a ?ref shot holds the Original's frame)
+pnpm bench [dpr] ["&aa"]        # thread-look's bench with the 60 fps cap lifted; saves bench-results/<settings>.txt
+```
+
 ## Page settings (query string)
 
 | Setting | Effect |
@@ -23,9 +30,12 @@ pnpm build         # type-check, then a production build in dist/
 | `?aspect=9:16` | Canvas shape. Default is the Original's screencast frame, 631:898. |
 | `?height=800` | Fix the canvas height in CSS pixels, for repeatable measurements. Default: as tall as the window allows. |
 | `?dpr=1` | Pixel ratio. Default is the screen's. |
+| `?aa` | Turn on multisample antialiasing (MSAA), as the Original does. Off by default. |
 | `?ref` or `?ref=<file>` | Show a reference image beside the canvas, from `public/local/` (default `original-0m03.png`). |
 
 `test-cloud` also takes `?n=` (point count, default 200000) and `?size=` (point size in CSS px, default 2).
+
+`thread-look` (prototype for "Which rendering technique gives the thread look?") takes `?variant=A|B|C|D`, `?blooms=3`, `?n=`, `?m=`, `?size=`, `?sw=`, `?blend=add`, `?still`, `?zoom=` with `?at=x,y`, and `?bench`. The comment at the top of `src/experiments/thread-look.ts` explains each.
 
 ## Reference image
 

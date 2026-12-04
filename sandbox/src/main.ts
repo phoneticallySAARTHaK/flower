@@ -25,7 +25,11 @@ async function main(): Promise<void> {
   const gpuTimeRequested = params.has('gputime');
 
   // --- Renderer: WebGPU when the browser offers it, otherwise three.js falls back to WebGL2 itself.
-  const renderer = new WebGPURenderer({ forceWebGL, trackTimestamp: gpuTimeRequested });
+  const renderer = new WebGPURenderer({
+    forceWebGL,
+    trackTimestamp: gpuTimeRequested,
+    antialias: params.has('aa'),
+  });
   renderer.setPixelRatio(numberParam(params, 'dpr', window.devicePixelRatio));
   await renderer.init();
   const backend = describeBackend(renderer, forceWebGL);
