@@ -35,7 +35,9 @@ pnpm bench [dpr] ["&aa"]        # thread-look's bench with the 60 fps cap lifted
 
 `test-cloud` also takes `?n=` (point count, default 200000) and `?size=` (point size in CSS px, default 2).
 
-`thread-look` (prototype for "Which rendering technique gives the thread look?") takes `?variant=A|B|C|D`, `?blooms=3`, `?n=`, `?m=`, `?size=`, `?sw=`, `?blend=add`, `?still`, `?zoom=` with `?at=x,y`, and `?bench`. The comment at the top of `src/experiments/thread-look.ts` explains each.
+`thread-look` (prototype for "Which rendering technique gives the thread look?") takes `?look=stitches|dots|mesh`, `?blooms=3`, `?n=`, `?m=`, `?size=`, `?sw=`, `?blend=add`, `?still`, `?zoom=` with `?at=x,y`, and `?bench` (all looks, or `?bench=stitches`). A control panel (top right) has a slider for each of them except `?bench` and keeps the URL in step, so a look you like can be copied.
+
+Each look is its own file in `src/experiments/thread-look/looks/`, listed in `looks/index.ts`. To add one, write a file that default-exports a `Look` (see `thread-look/look.ts`: key, name, one-line description, settings, `build`, `primitives`, and its own panel section) and add one line to the registry. The panel, the switcher bar, the arrow keys, the URL and the bench pick it up. The petal surface, colours, edge strands, Backdrop and sway are shared files next to it. The comment at the top of `src/experiments/thread-look.ts` explains the layout and each setting.
 
 ## Reference image
 

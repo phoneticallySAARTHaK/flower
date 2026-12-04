@@ -1,7 +1,8 @@
 // Screenshots sandbox pages. Usage: pnpm shoot <name>=<query> ...
-// Example: pnpm shoot C-close="exp=thread-look&variant=C&zoom=4&at=-0.5,1.35"
+// Example: pnpm shoot C-close="exp=thread-look&look=stitches&zoom=4&at=-0.5,1.35"
 // Saves shots/<name>.png. shots/ is gitignored, because a shot taken with ?ref contains the Original's frame.
 import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { BASE_URL, launch } from './browser.mjs';
 
 const jobs = process.argv.slice(2);
@@ -22,7 +23,7 @@ for (const job of jobs) {
   await page.goto(`${BASE_URL}?${query}`);
   await page.waitForTimeout(Number(process.env.WAIT ?? 6000)); // build, shader compile, first frames
   const hud = await page.evaluate(() => document.querySelector('#hud')?.textContent ?? '');
-  await page.screenshot({ path: new URL(`${name}.png`, outDir) });
+  await page.screenshot({ path: fileURLToPath(new URL(`${name}.png`, outDir)) });
   console.log(`${name}: ${query}\n  hud: ${hud.replace(/\s+/g, ' ').slice(0, 400)}`);
 }
 await browser.close();
