@@ -12,6 +12,8 @@ frames/
 frames_full/
 frames_code/
 sandbox/public/local/
+# The Original's code is a reference only (clean-room): local copies stay out of the repo
+reference/local/
 
 # Claude Code local state (agent worktrees, local settings)
 .claude/worktrees/
