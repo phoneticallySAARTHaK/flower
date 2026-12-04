@@ -23,7 +23,7 @@ The single point where every stem in a bouquet meets.
 _Avoid_: base, origin
 
 **Thread look**:
-The embroidered appearance: fibrous fuzzy edges, speckled markings, and fine strands instead of solid surfaces.
+The embroidered appearance every Look aims for: fibrous fuzzy edges, speckled markings and fine strands.
 _Avoid_: fur, glow, particle effect
 
 ## Swappable modules
@@ -37,8 +37,12 @@ Where each bloom, bud and leaf sits in a bouquet, and where its root is.
 _Avoid_: layout, composition, scene
 
 **Renderer**:
-The module that turns a bouquet into the thread look on screen.
+The module that draws a bouquet on screen in the chosen Look.
 _Avoid_: shader, stitch style, engine
+
+**Look**:
+One swappable way the Renderer draws a bouquet's surfaces, such as stitches or a solid mesh. Each look is its own module, and the Control panel switches between them while the bouquet runs.
+_Avoid_: variant, style, technique
 
 **Backdrop**:
 The faint grey threads strung horizontally behind the bouquet, between points on its surfaces that sit at the same height.
