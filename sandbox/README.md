@@ -1,0 +1,49 @@
+# sandbox
+
+Throwaway experiments for the prototype tickets on the map. Nothing here is the finished app.
+
+Vite + TypeScript + three.js (r187). It uses the WebGPU renderer, which falls back to WebGL2 by itself when the browser has no WebGPU. All shaders are TSL.
+
+## Run
+
+```sh
+cd sandbox
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-check, then a production build in dist/
+```
+
+## Page settings (query string)
+
+| Setting | Effect |
+| --- | --- |
+| `?exp=<name>` | Which experiment runs: a file in `src/experiments/`. Default `test-cloud`. The HUD's dropdown does the same. |
+| `?webgl` | Force the WebGL2 backend. The HUD's "force WebGL2" link toggles it. |
+| `?gputime` | Show GPU time per frame from timestamp queries, where the browser supports them. |
+| `?aspect=9:16` | Canvas shape. Default is the Original's screencast frame, 631:898. |
+| `?height=800` | Fix the canvas height in CSS pixels, for repeatable measurements. Default: as tall as the window allows. |
+| `?dpr=1` | Pixel ratio. Default is the screen's. |
+| `?ref` or `?ref=<file>` | Show a reference image beside the canvas, from `public/local/` (default `original-0m03.png`). |
+
+`test-cloud` also takes `?n=` (point count, default 200000) and `?size=` (point size in CSS px, default 2).
+
+## Reference image
+
+`public/local/` is gitignored, so frames from the Original's screencast stay on your machine. Put a frame there and open `?ref=<file>`, or drop any image file onto the page.
+
+## Reading the numbers
+
+- The HUD's first line names the backend, and for WebGPU the adapter. **"WebGPU (SOFTWARE: google swiftshader)"** means the browser gave you its CPU fallback, which is very slow. In Brave/Chrome on Linux, add `--enable-features=Vulkan` on the command line to get the real GPU.
+- FPS can't go above the screen's refresh rate, so on a 60 Hz screen it reads about 60 whether a frame takes 3 ms or 15 ms. Use `?gputime`, or raise `?n=` until FPS drops, to see the headroom.
+- Chromium drops a window that is hidden or behind other windows to 1 frame per second. Keep the window in front while measuring.
+
+## Adding an experiment
+
+Add `src/experiments/<name>.ts` that default-exports an `ExperimentFactory` (see `src/experiment.ts`). It returns a scene, a perspective camera, an optional HUD line and an optional per-frame `update`. It shows up in the dropdown automatically.
+
+Import three.js only from `three/webgpu` and `three/tsl`. Addons such as `three/addons/controls/OrbitControls.js` are fine: `vite.config.ts` points their bare `three` import at the WebGPU build, so only one copy of three.js loads.
+
+Two three.js facts that shape experiments:
+
+- `Points` are always 1 px. For bigger points, use a `Sprite` with a `PointsNodeMaterial` and `sprite.count = n` (one instanced quad per point), as `test-cloud.ts` does.
+- `ShaderMaterial` (GLSL) doesn't work with this renderer. Write shaders in TSL.

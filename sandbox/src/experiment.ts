@@ -1,0 +1,42 @@
+import type { PerspectiveCamera, Scene, WebGPURenderer } from 'three/webgpu';
+
+/**
+ * What the harness gives an experiment. Each file in `src/experiments/` default-exports an
+ * {@link ExperimentFactory}; `?exp=<file name>` picks which one runs.
+ */
+export interface ExperimentContext {
+  renderer: WebGPURenderer;
+  /** The page's query string, for experiment-specific settings such as `?n=` or `?size=`. */
+  params: URLSearchParams;
+  canvas: HTMLCanvasElement;
+}
+
+export interface Experiment {
+  scene: Scene;
+  /** The harness keeps its aspect ratio in step with the canvas. */
+  camera: PerspectiveCamera;
+  /** One line for the HUD, such as "200,000 points, 2 px". */
+  info?: string;
+  /** Called every frame before rendering. `time` and `delta` are in seconds. */
+  update?(time: number, delta: number): void;
+}
+
+export type ExperimentFactory = (context: ExperimentContext) => Experiment | Promise<Experiment>;
+
+/** Reads a positive number from the query string, or returns `fallback`. */
+export function numberParam(params: URLSearchParams, name: string, fallback: number): number {
+  const value = Number(params.get(name));
+  return params.has(name) && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/** A small seeded random number generator (mulberry32), so runs are repeatable. Returns [0, 1). */
+export function seededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}

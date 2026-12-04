@@ -11,6 +11,7 @@ dist/
 frames/
 frames_full/
 frames_code/
+sandbox/public/local/
 
 # Claude Code local state (agent worktrees, local settings)
 .claude/worktrees/

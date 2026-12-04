@@ -1,0 +1,90 @@
+:root {
+  color-scheme: dark;
+  --gap: 12px;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+#stage {
+  display: flex;
+  gap: var(--gap);
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.pane {
+  position: relative;
+  margin: 0;
+  width: var(--pane-w);
+  height: var(--pane-h);
+  background: #000;
+  outline: 1px solid #222;
+}
+
+.pane[hidden] {
+  display: none;
+}
+
+#view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#reference img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#reference figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 6px 8px;
+  font: 12px/1.4 ui-monospace, monospace;
+  color: #aaa;
+  background: rgb(0 0 0 / 0.6);
+}
+
+#reference figcaption:empty {
+  display: none;
+}
+
+#hud {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  padding: 8px 10px;
+  font: 12px/1.5 ui-monospace, monospace;
+  color: #ddd;
+  background: rgb(20 20 20 / 0.8);
+  border-radius: 4px;
+  white-space: pre;
+}
+
+#hud a {
+  color: #8cf;
+}
+
+#hud select {
+  font: inherit;
+}
+
+#hud .error {
+  color: #f88;
+  white-space: pre-wrap;
+  max-width: 40ch;
+}
+
+body.dropping #stage {
+  outline: 2px dashed #8cf;
+  outline-offset: -8px;
+}
