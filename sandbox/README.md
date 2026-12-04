@@ -20,6 +20,7 @@ pnpm shoot <name>=<query> ...   # screenshots into shots/ (gitignored: a ?ref sh
 pnpm bench [dpr] ["&aa"]        # thread-look's bench with the 60 fps cap lifted; saves bench-results/<settings>.txt
 pnpm profile-marks [marks] ["form=1"]  # times making one carnation's marks on the CPU, and where the time goes
 pnpm occlusion-stats ["colour=4"]       # how buried the Solid mesh's vertices come out (a histogram), and the bake's time
+python3 scripts/compare-colours.py <render> <box> <photo> <box> [red|white]  # a render's flower colours against a photo's, by brightness
 ```
 
 Results saved before the looks were split into modules use the old labels: A = Dots, B = 1 px points (dropped), C = Stitches, D = Solid mesh.

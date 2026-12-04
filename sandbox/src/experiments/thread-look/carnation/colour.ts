@@ -65,7 +65,7 @@ export function petalColor(pattern: number, s: number, rim: number, v: number, b
     }
     case 4: {
       // White with a crimson heart that runs out along the veins, reaching the visible part of the petal; the edge stays white.
-      mix3(WHITE, BLUSH, 0.15, out);
+      mix3(WHITE, BLUSH, 0.04, out);
       const reach = 0.8 + 0.35 * st;
       mix3(out, CRIMSON, smooth(reach, reach - 0.25, s) * smooth(0.02, 0.1, rim) * (back ? 0.3 : 1), out);
       break;

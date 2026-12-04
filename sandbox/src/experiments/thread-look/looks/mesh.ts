@@ -2,8 +2,8 @@
  * Solid mesh: each surface as a smooth triangle mesh, shaded to look like the photos:
  *  - occlusion baked per vertex (occlusion.ts): the gaps between ruffles and the inside of the bloom go
  *    dark, and darker colours get deeper rather than greyer (a red petal's shadow is a deep red);
- *  - thin petals let light through: a petal lit from behind glows in its own colour;
- *  - a soft velvet sheen and a faint, broad highlight, no plastic shine;
+ *  - matte: light scatters evenly off the petals, with no highlight or sheen (those read as plastic or satin);
+ *  - thin petals let light through: a face turned away from a lamp still glows dimly in its own colour;
  *  - the variant's photo lighting: a warm sun with soft shadows, a sky fill and a light from behind.
  * The page tone-maps it and puts the variant's background behind it (see `lit`).
  */
@@ -16,10 +16,10 @@ import {
   Group,
   HemisphereLight,
   Mesh,
-  MeshSSSNodeMaterial,
+  MeshLambertNodeMaterial,
   Vector3,
 } from 'three/webgpu';
-import { attribute, dot, float, normalWorld, positionGeometry, smoothstep, uniform } from 'three/tsl';
+import { attribute, dot, normalWorld, positionGeometry, smoothstep, uniform } from 'three/tsl';
 import { facingColor, unculled } from '../gpu';
 import { type V3, fmt, toLinear } from '../math';
 import { occlusion } from '../occlusion';
@@ -29,6 +29,8 @@ import type { Light } from '../carnation/variants';
 
 /** Where the sun comes from: upper left, in front. */
 const SUN = new Vector3(-0.45, 0.6, 0.65).normalize();
+/** Where the light from behind comes from: above, behind the bloom. */
+const BEHIND = new Vector3(0.4, 0.8, -0.9).normalize();
 
 /**
  * A colour darkened by occlusion: `open` 1 leaves it as is; toward 0 it gets darker and takes on `tint`, the
@@ -117,28 +119,15 @@ function surfaceMesh(surfaces: Measured[], light: Light): Mesh {
   geometry.setAttribute('colb', new BufferAttribute(backs, 3));
   geometry.setIndex(new BufferAttribute(index, 1));
 
-  const material = new MeshSSSNodeMaterial({
-    side: DoubleSide,
-    roughness: 0.8,
-    metalness: 0,
-    sheen: 1,
-    sheenRoughness: 0.6,
-    specularIntensity: 0.12,
-  });
+  // Matte: diffuse only, no highlight and no sheen.
+  const material = new MeshLambertNodeMaterial({ side: DoubleSide });
   const base = facingColor(positionGeometry, attribute('normal', 'vec3'), attribute('col', 'vec3'), attribute('colb', 'vec3'));
   material.colorNode = base;
-  // Velvet: a soft brightening toward the grazing edges, in the petal's own colour.
-  material.sheenNode = base.mul(0.7).add(0.015);
-  // Light through the petal, seen when looking toward a lamp through it.
-  material.thicknessColorNode = base;
-  material.thicknessDistortionNode = float(0.25);
-  material.thicknessAmbientNode = float(0);
-  material.thicknessAttenuationNode = float(0.9);
-  material.thicknessPowerNode = float(2.5);
-  material.thicknessScaleNode = float(5);
-  // And where a face turns away from the sun, the sun still shows through it, dimly.
-  const through = smoothstep(0, 0.9, dot(normalWorld, uniform(SUN)).negate());
-  material.emissiveNode = base.mul(through).mul(0.35);
+  // Where a face turns away from a lamp, that lamp still shows through the thin petal, dimly and the same from
+  // every viewpoint (a glow that followed the eye would read as shine).
+  const through = (dir: Vector3, strength: number) =>
+    smoothstep(0, 0.9, dot(normalWorld, uniform(dir)).negate()).mul(strength);
+  material.emissiveNode = base.mul(through(SUN, 0.11 * light.sun).add(through(BEHIND, 0.15 * light.behind)));
   const mesh = unculled(new Mesh(geometry, material));
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -161,9 +150,9 @@ function lamps(mesh: Mesh, light: Light): Group {
   sun.shadow.radius = 5;
   // From behind and above, so the petals between it and the camera glow.
   const behind = new DirectionalLight(new Color(1, 0.96, 0.92), light.behind);
-  behind.position.set(0.4, 0.8, -0.9).add(center);
+  behind.position.copy(BEHIND).multiplyScalar(radius + 5).add(center);
   behind.target.position.copy(center);
-  const sky = new HemisphereLight(new Color(0.85, 0.9, 1), new Color(0.45, 0.38, 0.32), light.sky);
+  const sky = new HemisphereLight(new Color(0.85, 0.9, 1), new Color(0.5, 0.47, 0.44), light.sky);
   group.add(sun, sun.target, behind, behind.target, sky);
   return group;
 }

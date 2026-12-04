@@ -37,7 +37,7 @@ export const VARIANTS: Variant[] = [
     description: 'Deep red and densely ruffled, in tiers, like the bright red bunch (red-bright.jpeg).',
     flower: { ...CARNATION_DEFAULTS },
     sky: ['#8C9EBE', '#7E7163'], // hazy blue sky over a blurred town
-    light: { sun: 3.2, sky: 0.8, behind: 1.3, contrast: 2, floor: 0.03, bounce: 1 }, // hard, low sun
+    light: { sun: 4, sky: 1.8, behind: 1.3, contrast: 0.8, floor: 0.2, bounce: 1 }, // hard, low sun
   },
   {
     key: 'white-red',
@@ -45,7 +45,7 @@ export const VARIANTS: Variant[] = [
     description: 'White, with red running out from the heart along the veins, and a finer fringe (white-red.webp).',
     flower: { ...CARNATION_DEFAULTS, pattern: 4, frill: 1.1, teeth: 44, cut: 0.03, seed: 3 },
     sky: ['#B7A590', '#979B95'], // warm candlelight above, grey wood below
-    light: { sun: 1.6, sky: 2, behind: 1, contrast: 1.2, floor: 0.35, bounce: 0.5 }, // soft indoor light
+    light: { sun: 3.4, sky: 5, behind: 1.2, contrast: 1, floor: 0.5, bounce: 0.25 }, // soft indoor light
   },
 ];
 
