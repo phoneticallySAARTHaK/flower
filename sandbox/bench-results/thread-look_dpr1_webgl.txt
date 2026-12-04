@@ -1,0 +1,25 @@
+2026-12-04T14:15:19.038Z  http://localhost:5173/?exp=thread-look&bench=<variant>&dpr=1&webgl
+Bench done (WebGL2 (forced by ?webgl), ×1 = the Original's whole bouquet: 373k points, 16k strands, 6k backdrop lines)
+
+A ×0.50    667 fps   1.5 ms  186,498 dots, 8,100 strands
+A ×1.00    357 fps   2.8 ms  372,996 dots, 16,200 strands
+A ×2.00    213 fps   4.7 ms  745,992 dots, 32,400 strands
+A ×3.40    122 fps   8.2 ms  1,268,208 dots, 55,080 strands
+B ×0.50    357 fps   2.8 ms  745,992 points, 8,100 strands
+B ×1.00    192 fps   5.2 ms  1,491,984 points, 16,200 strands
+B ×2.00    109 fps   9.2 ms  2,983,968 points, 32,400 strands
+B ×3.40        —             skipped: over 4M primitives
+C ×0.50   1111 fps   0.9 ms  46,620 stitches, 8,100 strands
+C ×1.00    667 fps   1.5 ms  93,258 stitches, 16,200 strands
+C ×2.00    400 fps   2.5 ms  186,498 stitches, 32,400 strands
+C ×3.40    244 fps   4.1 ms  317,052 stitches, 55,080 strands
+D ×0.50   1250 fps   0.8 ms  mesh, 8,100 strands
+D ×1.00   1429 fps   0.7 ms  mesh, 16,200 strands
+D ×2.00   1111 fps   0.9 ms  mesh, 32,400 strands
+D ×3.40    769 fps   1.3 ms  mesh, 55,080 strands
+
+Summary
+A dots + hair lines  holds 57+ fps up to ×3.4 (1,268,208 dots, 55,080 strands)
+B 1 px points        holds 57+ fps up to ×2 (2,983,968 points, 32,400 strands)
+C stitches           holds 57+ fps up to ×3.4 (317,052 stitches, 55,080 strands)
+D solid mesh         holds 57+ fps up to ×3.4 (mesh, 55,080 strands)
