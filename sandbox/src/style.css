@@ -84,6 +84,26 @@ body {
   max-width: 40ch;
 }
 
+/* ?clean: only the picture. */
+body.clean #hud,
+body.clean .lil-gui.root,
+body.clean .look-bar {
+  display: none !important;
+}
+
+/* A phone: the HUD moves below the picture, above the bar, and wraps instead of running under the panel. */
+@media (max-width: 700px) {
+  #hud {
+    top: auto;
+    bottom: 64px;
+    right: 8px;
+    padding: 6px 8px;
+    font-size: 10px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+  }
+}
+
 body.dropping #stage {
   outline: 2px dashed #8cf;
   outline-offset: -8px;

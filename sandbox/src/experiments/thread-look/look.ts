@@ -9,6 +9,7 @@
  */
 import type { Object3D } from 'three/webgpu';
 import type GUI from 'three/addons/libs/lil-gui.module.min.js';
+import type { Range } from '../../experiment';
 import type { V3 } from './math';
 import type { Measured } from './surface';
 import type { CarnationSettings } from './carnation/settings';
@@ -77,6 +78,8 @@ export interface Look<S extends LookSettings = LookSettings> {
   defaults: S;
   /** The URL name of each setting, such as `{ size: 'size' }`. */
   params: Record<keyof S, string>;
+  /** Each setting's range; the panel's sliders and the URL both keep to it. */
+  ranges: Record<keyof S, Range>;
   /** How the edge strands are drawn with this look. */
   strands: StrandStyle;
   /** False to draw no Backdrop with this look (default true). */

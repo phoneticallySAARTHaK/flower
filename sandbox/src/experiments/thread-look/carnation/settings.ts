@@ -5,6 +5,7 @@
  * Sources: the botany findings (forms, counts, angles, colours) and the modelling-methods findings
  * (spiral packing, frill ratios, the bend at the claw), both linked from the carnation-shape ticket.
  */
+import type { Range } from '../../../experiment';
 
 export interface CarnationSettings extends Record<string, number> {
   /** Index into {@link FORMS}. */
@@ -61,6 +62,20 @@ export const CARNATION_DEFAULTS: CarnationSettings = {
   pattern: 0,
   calyx: 2.6,
   seed: 1,
+};
+
+/** Each setting's range; the panel's controls and the URL both keep to it. */
+export const CARNATION_RANGES: Record<keyof CarnationSettings, Range> = {
+  form: [0, FORMS.length - 1, 1],
+  petals: [5, 100, 1],
+  opening: [0, 1, 0.01],
+  frill: [0, 2, 0.05],
+  teeth: [3, 60, 1],
+  cut: [0, 0.2, 0.005],
+  rings: [0, 1, 1],
+  pattern: [0, PATTERNS.length - 1, 1],
+  calyx: [1.5, 4, 0.05],
+  seed: [1, 100, 1],
 };
 
 /** URL names: `?form=1&petals=30&open=0.5`. */

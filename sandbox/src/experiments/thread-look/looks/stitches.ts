@@ -38,6 +38,7 @@ export default defineLook({
   description: 'Short thread stitches laid along each petal, with fuzz strands that can be wider than a hair.',
   defaults: { size: 2, strandWidth: 1.2 },
   params: { size: 'size', strandWidth: 'sw' },
+  ranges: { size: [0.5, 8, 0.1], strandWidth: [0.5, 6, 0.1] },
   strands: 'tapered',
   // A stitch is about four dots long, so a quarter as many cover the same area.
   primitives: ({ marks }) => Math.round(marks / 4),
@@ -88,14 +89,14 @@ export default defineLook({
   panel(folder, settings, on) {
     tip(
       folder
-        .add(settings, 'size', 0.5, 8, 0.1)
+        .add(settings, 'size', ...this.ranges.size)
         .name('Stitch width (px)')
         .onChange(() => on.live()),
       'Width of each stitch, in screen pixels.',
     );
     tip(
       folder
-        .add(settings, 'strandWidth', 0.5, 6, 0.1)
+        .add(settings, 'strandWidth', ...this.ranges.strandWidth)
         .name('Fuzz strand width (px)')
         .onChange(() => on.live()),
       'Width of the fuzz strands on the petal edges, in screen pixels. They taper toward the tip.',

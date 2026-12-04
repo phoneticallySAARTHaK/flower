@@ -29,6 +29,25 @@ export function numberParam(params: URLSearchParams, name: string, fallback: num
   return params.has(name) && Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
+/** A setting's range: smallest, largest, and the panel's step. A step of exactly 1 means whole numbers only. */
+export type Range = readonly [min: number, max: number, step: number];
+
+/**
+ * A number from text, held inside `range` (rounded if the range is whole numbers), or `fallback` when the
+ * text is missing or not a number. Zero and negatives are fine where the range allows them.
+ */
+export function rangeNumber(raw: string | null | undefined, fallback: number, [min, max, step]: Range): number {
+  const value = Number(raw);
+  if (raw == null || raw.trim() === '' || !Number.isFinite(value)) return fallback;
+  const held = Math.min(max, Math.max(min, value));
+  return step === 1 ? Math.round(held) : held;
+}
+
+/** {@link rangeNumber} for a setting in the query string. */
+export function rangeParam(params: URLSearchParams, name: string, fallback: number, range: Range): number {
+  return rangeNumber(params.get(name), fallback, range);
+}
+
 /** A small seeded random number generator (mulberry32), so runs are repeatable. Returns [0, 1). */
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0;

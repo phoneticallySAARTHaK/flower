@@ -41,6 +41,7 @@ export default defineLook({
   description: 'Square dots of colour, like a printed screen, with hair-thin fuzz on the petal edges.',
   defaults: { size: 2 },
   params: { size: 'size' },
+  ranges: { size: [0.5, 8, 0.1] },
   strands: 'lines',
   primitives: ({ marks }) => marks,
   build({ surfaces, marks, random, keepSample }, settings) {
@@ -75,7 +76,7 @@ export default defineLook({
   panel(folder, settings, on) {
     tip(
       folder
-        .add(settings, 'size', 0.5, 8, 0.1)
+        .add(settings, 'size', ...this.ranges.size)
         .name('Mark size (px)')
         .onChange(() => on.live()),
       'Width of each dot, in screen pixels.',

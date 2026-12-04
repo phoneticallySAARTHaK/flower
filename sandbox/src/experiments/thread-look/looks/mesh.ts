@@ -163,6 +163,7 @@ export default defineLook({
   description: 'Each petal as one smooth surface, in daylight: soft shadows, dark crevices, light through the petals.',
   defaults: {},
   params: {},
+  ranges: {},
   strands: 'none',
   backdrop: false,
   lit: true,

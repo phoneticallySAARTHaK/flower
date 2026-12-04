@@ -3,10 +3,11 @@
  * (reference/local/carnations/). A variant is a starting point: the Carnation panel still changes it,
  * and the URL keeps only what differs from it.
  */
+import type { Range } from '../../../experiment';
 import { CARNATION_DEFAULTS, type CarnationSettings } from './settings';
 
 /** The photo's lighting, for lit looks. */
-export interface Light {
+export interface Light extends Record<string, number> {
   /** Lamp strengths: the direct sun, the sky's fill, and the light from behind that glows through petals. */
   sun: number;
   sky: number;
@@ -48,6 +49,26 @@ export const VARIANTS: Variant[] = [
     light: { sun: 3.4, sky: 5, behind: 1.2, contrast: 1, floor: 0.5, bounce: 0.25 }, // soft indoor light
   },
 ];
+
+/** URL names of the lighting settings: `?sun=3&skylight=2`. */
+export const LIGHT_PARAMS: Record<keyof Light, string> = {
+  sun: 'sun',
+  sky: 'skylight',
+  behind: 'backlight',
+  contrast: 'contrast',
+  floor: 'floor',
+  bounce: 'bounce',
+};
+
+/** Each lighting setting's range; the panel's sliders and the URL both keep to it. */
+export const LIGHT_RANGES: Record<keyof Light, Range> = {
+  sun: [0, 10, 0.1],
+  sky: [0, 10, 0.1],
+  behind: [0, 5, 0.1],
+  contrast: [0, 3, 0.05],
+  floor: [0, 1, 0.01],
+  bounce: [0, 1, 0.05],
+};
 
 export const DEFAULT_VARIANT = VARIANTS[0].key;
 
