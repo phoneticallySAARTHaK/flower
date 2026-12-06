@@ -6,6 +6,7 @@
  * (spiral packing, frill ratios, the bend at the claw), both linked from the carnation-shape ticket.
  */
 import type { Range } from '../../../experiment';
+import { PETAL_PATTERNS } from './colour';
 
 export interface CarnationSettings extends Record<string, number> {
   /** Index into {@link FORMS}. */
@@ -49,7 +50,8 @@ export const FORMS: Form[] = [
   { name: 'Spray', diameter: 1.35, petals: 30, teeth: 14, calyxRadius: 0.1, centre: 0.9, innerBlade: 0.6 },
 ];
 
-export const PATTERNS = ['Red', 'Pink', 'Picotee (dark edge)', 'White rim', 'Red base'];
+/** The panel's Colour menu: one name per pattern, in the order `colour=` indexes them. */
+export const PATTERNS = PETAL_PATTERNS.map((p) => p.name);
 
 export const CARNATION_DEFAULTS: CarnationSettings = {
   form: 0,

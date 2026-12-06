@@ -72,8 +72,9 @@ Changing a carnation or lighting setting rebuilds the flower. That takes from un
 | --- | --- | --- | --- |
 | `red` (default) | Red | A bright red bunch in hard, low sunlight; deep red, densely ruffled, in tiers | Standard form, 60 petals, colour 0 (red), frill 1, 34 teeth, cut 0.022. Light: sun 4, skylight 1.8, backlight 1.3, contrast 0.8, floor 0.2, bounce 1. Background `8c9ebe` → `7e7163` (hazy blue sky over a blurred town) |
 | `white-red` | White, red heart | A white carnation in soft indoor light, with red running out from the heart along the veins and a finer fringe | **colour 4**, **frill 1.1**, **44 teeth**, **cut 0.03**, **seed 3**. Light: **sun 3.4**, **skylight 5**, **backlight 1.2**, **contrast 1**, **floor 0.5**, **bounce 0.25**. Background **`b7a590` → `979b95`** (warm candlelight above, grey wood below) |
+| `orange` | Orange | An apricot-orange carnation with a creamy rim and a deeper coral heart, in bright overcast light among grey-green leaves | **colour 5**, **opening 0.72**, **frill 0.9**, **30 teeth**, **cut 0.018**, **seed 2**. Light: **sun 3.6**, **skylight 6**, **backlight 1.2**, **contrast 0.65**, **floor 0.5**, **bounce 0.55**. Background **`95a298` → `6f7b46`** (hazy grey-green sky over the planter's foliage) |
 
-There are only these two variants. To get another colour, use `colour=` (see below).
+There are only these three variants. To get another colour, use `colour=` (see below).
 
 ## Looks
 
@@ -93,7 +94,7 @@ Bare names (`still`, `clean`, `webgl`, …) are switches: present means on, what
 
 ### Carnation (panel folder "Carnation")
 
-Defaults shown are the Red variant's; `white-red` changes some (see Variants). Sizes are in scene units, where 1 unit is about 4 cm: a standard bloom is about 2 units (8 cm) across.
+Defaults shown are the Red variant's; `white-red` and `orange` change some (see Variants). Sizes are in scene units, where 1 unit is about 4 cm: a standard bloom is about 2 units (8 cm) across.
 
 | Parameter | Panel name | Default | Range | Effect |
 | --- | --- | --- | --- | --- |
@@ -117,12 +118,13 @@ Colour patterns (`colour=`):
 | `2` | Picotee (dark edge) | White to faint blush, with a thin purple edge that feathers inward in streaks |
 | `3` | White rim | Red upper face with a thin white toothed rim; the underside is white |
 | `4` | Red base | White, with crimson running out from the heart along the veins; the edge stays white (the `white-red` variant's pattern) |
+| `5` | Orange | Apricot-orange, with a creamy rim and a deeper coral heart (the `orange` variant's pattern) |
 
 Every pattern also has fine darker veins along each petal.
 
 ### Lighting (panel folder "Lighting"; Solid mesh only)
 
-The folder shows only when the look is Solid mesh. Defaults are the Red variant's; `white-red` brings its own (see Variants).
+The folder shows only when the look is Solid mesh. Defaults are the Red variant's; `white-red` and `orange` bring their own (see Variants).
 
 | Parameter | Panel name | Red default | Range | Effect |
 | --- | --- | --- | --- | --- |
@@ -196,6 +198,7 @@ Each link opens the page as described. Combine parameters with `&`.
 | --- | --- |
 | The default: red carnation in sunlight | <https://phoneticallysaarthak.github.io/flower/> |
 | The white carnation with a red heart | <https://phoneticallysaarthak.github.io/flower/?variant=white-red> |
+| The orange carnation | <https://phoneticallysaarthak.github.io/flower/?variant=orange> |
 | Looking down into the bloom | <https://phoneticallysaarthak.github.io/flower/?tilt=55&zoom=1.6&at=0,0.8> |
 | Close-up of the bloom | <https://phoneticallysaarthak.github.io/flower/?zoom=2.5&at=0,0.8> |
 | From the side | <https://phoneticallysaarthak.github.io/flower/?turn=90> |
@@ -212,7 +215,7 @@ Each link opens the page as described. Combine parameters with `&`.
 
 ## Answering common questions
 
-- **"Can I make it blue / yellow / purple?"** Only the five patterns under `colour=` exist; there is no free colour picker for the petals. The background (`bg=`) can be any colour.
+- **"Can I make it blue / yellow / purple?"** Only the six patterns under `colour=` exist; there is no free colour picker for the petals. The background (`bg=`) can be any colour.
 - **"Can I show more than one flower?"** No. The page draws one carnation.
 - **"Can I download the model or a video?"** No. Take a screenshot (add `clean&still` first), or share the link.
 - **"Why is it slow or black on my device?"** It needs a browser with WebGPU or WebGL2. Building the flower takes a few seconds on slower devices. `dpr=1` makes each frame cheaper. For Stitches and Dots, a lower `n` or `m` helps too.
