@@ -5,7 +5,7 @@ import { BLUSH, PURPLE, WHITE, streak } from './palette';
 /** Pale, with a thin purple edge that feathers inward in streaks. */
 export const picotee: Pattern = {
   name: 'Picotee (dark edge)',
-  paint(s, rim, v, back, seed, out: V3): V3 {
+  paint(s, rim, v, back, _t, seed, out: V3): V3 {
     const st = streak(v, seed);
     mix3(WHITE, BLUSH, smooth(0.2, 0.9, s), out);
     const band = 0.025 + 0.03 * st * st;

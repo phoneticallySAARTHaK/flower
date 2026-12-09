@@ -5,7 +5,7 @@ import { BLUSH, CRIMSON, WHITE, streak } from './palette';
 /** White, with crimson running out from the heart along the veins; the edge stays white. */
 export const redBase: Pattern = {
   name: 'Red base',
-  paint(s, rim, v, back, seed, out: V3): V3 {
+  paint(s, rim, v, back, _t, seed, out: V3): V3 {
     const st = streak(v, seed);
     mix3(WHITE, BLUSH, 0.04, out);
     const reach = 0.8 + 0.35 * st;

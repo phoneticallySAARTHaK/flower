@@ -19,10 +19,10 @@ export const WHITE = hex('#F7F3EE');
 export const BLUSH = hex('#FBE4E6');
 export const PURPLE = hex('#7E1F5E');
 export const CRIMSON = hex('#C8102E'); // the red in white-red.webp at full strength
-export const APRICOT = hex('#E0804F'); // the orange carnation's lit petal in orange.jpg
-export const APRICOT_BACK = hex('#E89A70');
-export const APRICOT_PALE = hex('#F5BD96'); // its creamy rim
-export const APRICOT_DEEP = hex('#BC4531'); // its coral heart
+export const APRICOT = hex('#EFB08D'); // the orange carnation's body in orange-2.jpg
+export const APRICOT_BACK = hex('#F4C4AC');
+export const APRICOT_PALE = hex('#F8DCD1'); // its pale pink rim
+export const APRICOT_DEEP = hex('#E08A58'); // its orange heart
 
 export const CALYX_DARK = hex('#5C754D');
 export const CALYX_LIGHT = hex('#B2C36E');

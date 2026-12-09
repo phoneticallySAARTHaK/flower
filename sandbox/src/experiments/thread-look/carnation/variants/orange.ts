@@ -2,14 +2,14 @@ import { CARNATION_DEFAULTS } from '../settings';
 import type { Variant } from './type';
 
 /**
- * The apricot-orange carnations in a planter (orange.jpg), and the soft-lit close pair
- * (orange-2.jpg) that shows the petals' creamy rims and coral hearts.
+ * The apricot-pink carnations against a soft cream wall (orange-2.jpg), with orange.jpg's planter
+ * for the stronger daylight hues.
  */
 export const orangeVariant: Variant = {
   key: 'orange',
   name: 'Orange',
-  description: 'Apricot-orange, with a creamy rim and a deeper coral heart, among grey-green leaves (orange.jpg, orange-2.jpg).',
-  flower: { ...CARNATION_DEFAULTS, pattern: 5, opening: 0.72, frill: 0.9, teeth: 30, cut: 0.018, seed: 2 },
-  sky: ['#95A298', '#6F7B46'], // hazy grey-green sky over the planter's foliage
-  light: { sun: 3.6, sky: 6, behind: 1.2, contrast: 0.65, floor: 0.5, bounce: 0.55 }, // bright, soft overcast light
+  description: 'Soft apricot-pink with a deeper orange heart and a pale rim, in diffused indoor light (orange-2.jpg).',
+  flower: { ...CARNATION_DEFAULTS, form: 2, petals: 40, pattern: 5, opening: 0.9, frill: 0.35, teeth: 34, cut: 0.025, seed: 2 },
+  sky: ['#E7DBCB', '#D8C6B0'], // soft cream wall, warm shadow beneath
+  light: { sun: 3.6, sky: 3, behind: 1.5, contrast: 1.5, floor: 0.45, bounce: 0.85 }, // bright, diffused indoor light
 };

@@ -42,8 +42,8 @@ export interface PetalSpec {
 const STEPS = 48;
 // Ruffle levels: waves across the blade, and each level's height as a fraction of its wavelength. As in the
 // photos, a petal shows a few big soft lobes with deep gaps between them, and only its very edge crinkles finely.
-const WAVES = [2, 4.5, 17];
-const HEIGHT = [0.14, 0.26, 0.1];
+const WAVES = [1.7, 4, 15];
+const HEIGHT = [0.13, 0.22, 0.1];
 
 function hash(k: number, seed: number): number {
   const x = Math.sin(k * 127.1 + seed * 311.7) * 43758.5453;
@@ -99,9 +99,16 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
     const k = Math.min(Math.max(Math.floor(x), 0), depths.length - 1);
     return depths[k] * (1 - Math.abs(2 * (x - Math.floor(x)) - 1));
   };
-  /** Where the rim is at v, as a fraction of the petal's length: a gentle arc, cut by the teeth. */
+  /** Where the rim is at v, as a fraction of the petal's length: a gentle arc, cut by the teeth, and never
+   *  the same twice — a slow wobble keeps the rim from reading as a stamped scallop. */
   // The arc is round right to the sides (1 − √(1 − v²)), so the blade has no corners to stick out as spikes.
-  const rimU = (v: number): number => 1 - bladeFrac * (0.4 * (1 - Math.sqrt(1 - Math.min(v * v, 1))) + notch(v));
+  const rimU = (v: number): number =>
+    1 -
+    bladeFrac *
+      (0.4 * (1 - Math.sqrt(1 - Math.min(v * v, 1))) +
+        notch(v) +
+        0.045 * Math.sin(2.1 * Math.PI * v + p.seed * 4.7) +
+        0.02 * Math.sin(5.3 * Math.PI * v + p.seed * 2.3));
   const uAt = (s: number, v: number): number => u0 + s * (rimU(v) - u0);
 
   return {
@@ -121,7 +128,9 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
       let n = p.cup * hw * v * v + 0.12 * hw * v * bf;
       // The blade stays smooth and cupped for most of its length; the ruffles live in the outer part, the finer
       // ones nearer the edge. Folds that ran the whole length would meet at the claw like a paper fan's pleats.
-      const fades = [smooth(0.1, 0.9, bf), smooth(0.35, 1, bf), smooth(0.86, 1, bf)];
+      // A carnation's petals are broad, nearly flat planes that only crinkle as they reach the rim: a slow
+      // undulation the whole way, a medium wave in the outer half, fine crinkles right at the edge.
+      const fades = [smooth(0.3, 1, bf), smooth(0.62, 1, bf), smooth(0.88, 1, bf)];
       for (let k = 0; k < WAVES.length; k++) {
         const amplitude = (HEIGHT[k] * 2 * hw) / WAVES[k];
         // The phase drifts along the blade, so the folds run slantwise and crumple rather than lie in straight pleats.
@@ -135,7 +144,7 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
       const u = uAt(s, v);
       const top = ((rimU(v) - u) * L) / p.blade;
       const side = u > uc ? ((1 - Math.abs(v)) * halfWidthAt(u)) / p.blade : 1;
-      return petalColor(p.pattern, s, Math.min(top, side), v, back, p.seed, out);
+      return petalColor(p.pattern, s, Math.min(top, side), v, back, p.t, p.seed, out);
     },
     light(s) {
       // Shadow: each petal sits under the ones around it, so it darkens toward its base; inner petals sit deeper.

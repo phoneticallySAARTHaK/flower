@@ -72,7 +72,7 @@ Changing a carnation or lighting setting rebuilds the flower. That takes from un
 | --- | --- | --- | --- |
 | `red` (default) | Red | A bright red bunch in hard, low sunlight; deep red, densely ruffled, in tiers | Standard form, 60 petals, colour 0 (red), frill 1, 34 teeth, cut 0.022. Light: sun 4, skylight 1.8, backlight 1.3, contrast 0.8, floor 0.2, bounce 1. Background `8c9ebe` → `7e7163` (hazy blue sky over a blurred town) |
 | `white-red` | White, red heart | A white carnation in soft indoor light, with red running out from the heart along the veins and a finer fringe | **colour 4**, **frill 1.1**, **44 teeth**, **cut 0.03**, **seed 3**. Light: **sun 3.4**, **skylight 5**, **backlight 1.2**, **contrast 1**, **floor 0.5**, **bounce 0.25**. Background **`b7a590` → `979b95`** (warm candlelight above, grey wood below) |
-| `orange` | Orange | An apricot-orange carnation with a creamy rim and a deeper coral heart, in bright overcast light among grey-green leaves | **colour 5**, **opening 0.72**, **frill 0.9**, **30 teeth**, **cut 0.018**, **seed 2**. Light: **sun 3.6**, **skylight 6**, **backlight 1.2**, **contrast 0.65**, **floor 0.5**, **bounce 0.55**. Background **`95a298` → `6f7b46`** (hazy grey-green sky over the planter's foliage) |
+| `orange` | Orange | A soft apricot-pink carnation with pale, dusty-pink rims and a warm orange heart, in diffused indoor light against a cream wall | **form 2 (Cutting)**, **40 petals**, **colour 5**, **opening 0.9**, **frill 0.35**, **34 teeth**, **cut 0.025**, **seed 2**. Light: **sun 3.6**, **skylight 3**, **backlight 1.5**, **contrast 1.5**, **floor 0.45**, **bounce 0.85**. Background **`e7dbcb` → `d8c6b0`** (a soft cream wall, warm shadow beneath) |
 
 There are only these three variants. To get another colour, use `colour=` (see below).
 
@@ -98,14 +98,14 @@ Defaults shown are the Red variant's; `white-red` and `orange` change some (see 
 
 | Parameter | Panel name | Default | Range | Effect |
 | --- | --- | --- | --- | --- |
-| `form` | Form | `0` | `0` Standard, `1` Spray | Standard: one big bloom (about 8 cm) with many petals and a high centre. Spray: smaller (about 5 cm), fewer petals, flatter. A form brings its own petal and tooth counts (Standard 60 petals / 34 teeth; Spray 30 / 14), unless `petals` or `teeth` is also given. |
+| `form` | Form | `0` | `0` Standard, `1` Spray, `2` Cutting | Standard: one big bloom (about 8 cm) with many petals and a high centre. Spray: smaller (about 5 cm), fewer petals, flatter. Cutting: one big, wide-open bloom with fewer, broader petals around a small raised knot of them, like a cut flower. A form brings its own petal and tooth counts (Standard 60 petals / 34 teeth; Spray 30 / 14; Cutting 40 / 30), unless `petals` or `teeth` is also given. |
 | `petals` | Petals | `60` | 5 – 100, whole number | Number of petals. Real carnations: 5 in a single bloom, 26–33 in a spray, 40 or more in a standard. |
 | `open` | Opening | `0.75` | 0 – 1 | 0 is a closed bud; 1 is fully open, with the outer petals bent back past flat. |
 | `frill` | Frills | `1` | 0 – 2 | How much the petals ruffle. 0 is flat; 1 is the ratio measured on real ruffled edges. |
 | `teeth` | Teeth | `34` | 3 – 60, whole number | Teeth across the edge of the biggest petals; smaller petals get fewer. |
 | `cut` | Tooth depth | `0.022` | 0 – 0.2 | How deep the notches between teeth go, as a share of the petal's length. |
 | `rings` | Arrangement | `0` | `0` Golden spiral, `1` Rings of five | How the petals are placed around the centre: one spiral, or rings of five. |
-| `colour` | Colour | `0` | `0` – `4` | The colour pattern; see the table below. |
+| `colour` | Colour | `0` | `0` – `5` | The colour pattern; see the table below. |
 | `calyx` | Calyx length | `2.6` | 1.5 – 4 | The green tube under the petals: its length over its width. |
 | `seed` | Seed | `1` | 1 – 100, whole number | Same kind of flower, different small irregularities. |
 
@@ -118,7 +118,7 @@ Colour patterns (`colour=`):
 | `2` | Picotee (dark edge) | White to faint blush, with a thin purple edge that feathers inward in streaks |
 | `3` | White rim | Red upper face with a thin white toothed rim; the underside is white |
 | `4` | Red base | White, with crimson running out from the heart along the veins; the edge stays white (the `white-red` variant's pattern) |
-| `5` | Orange | Apricot-orange, with a creamy rim and a deeper coral heart (the `orange` variant's pattern) |
+| `5` | Orange | Apricot-pink, washing out to cream toward the rim, with a warm orange heart; the outer petals wear a dusty-pink rim (the `orange` variant's pattern) |
 
 Every pattern also has fine darker veins along each petal.
 
@@ -129,7 +129,7 @@ The folder shows only when the look is Solid mesh. Defaults are the Red variant'
 | Parameter | Panel name | Red default | Range | Effect |
 | --- | --- | --- | --- | --- |
 | `sun` | Sun | `4` | 0 – 10 | The warm direct light from the upper left, in front. It casts the soft shadows. |
-| `skylight` | Sky light | `1.8` | 0 – 10 | Soft light from all around: bluish from above, greyish from below. Lifts the shadows. |
+| `skylight` | Sky light | `1.8` | 0 – 10 | Soft light from all around: warm off-white from above, browner from below. Lifts the shadows. |
 | `backlight` | Back light | `1.3` | 0 – 5 | Light from behind and above, which glows through the thin petals. |
 | `contrast` | Crevice contrast | `0.8` | 0 – 3 | How quickly the gaps between petals darken: about 2 in hard sun, about 1 in soft light, 0 for none. |
 | `floor` | Darkest shadow | `0.2` | 0 – 1 | How bright the most buried spot stays: 0 is black, 1 means no darkening at all. |
@@ -199,6 +199,7 @@ Each link opens the page as described. Combine parameters with `&`.
 | The default: red carnation in sunlight | <https://phoneticallysaarthak.github.io/flower/> |
 | The white carnation with a red heart | <https://phoneticallysaarthak.github.io/flower/?variant=white-red> |
 | The orange carnation | <https://phoneticallysaarthak.github.io/flower/?variant=orange> |
+| The orange carnation from above | <https://phoneticallysaarthak.github.io/flower/?variant=orange&tilt=70&zoom=2.4&at=0,0.8> |
 | Looking down into the bloom | <https://phoneticallysaarthak.github.io/flower/?tilt=55&zoom=1.6&at=0,0.8> |
 | Close-up of the bloom | <https://phoneticallysaarthak.github.io/flower/?zoom=2.5&at=0,0.8> |
 | From the side | <https://phoneticallysaarthak.github.io/flower/?turn=90> |

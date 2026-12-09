@@ -23,8 +23,8 @@ export const PETAL_PATTERNS: Pattern[] = [red, pink, picotee, whiteRim, redBase,
  * @param rim distance to the nearest edge, in blade lengths
  * @param v −1 → 1 across the petal
  */
-export function petalColor(recipe: number, s: number, rim: number, v: number, back: boolean, seed: number, out: V3): V3 {
-  (PETAL_PATTERNS[recipe] ?? PETAL_PATTERNS[0]).paint(s, rim, v, back, seed, out);
+export function petalColor(recipe: number, s: number, rim: number, v: number, back: boolean, t: number, seed: number, out: V3): V3 {
+  (PETAL_PATTERNS[recipe] ?? PETAL_PATTERNS[0]).paint(s, rim, v, back, t, seed, out);
   // Fine darker veins along the petal, which also read as rows of stitching.
   const vein = 1 - 0.08 * Math.pow(0.5 + 0.5 * Math.sin(v * 57 + seed * 5.1), 6);
   out[0] *= vein;

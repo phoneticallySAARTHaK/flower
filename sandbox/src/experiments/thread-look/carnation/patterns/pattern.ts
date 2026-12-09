@@ -13,6 +13,7 @@ export interface Pattern {
    * @param rim distance to the nearest edge, in blade lengths
    * @param v −1 → 1 across the petal
    * @param back true for the petal's lower face
+   * @param t 0 innermost → 1 outermost
    */
-  paint(s: number, rim: number, v: number, back: boolean, seed: number, out: V3): V3;
+  paint(s: number, rim: number, v: number, back: boolean, t: number, seed: number, out: V3): V3;
 }
