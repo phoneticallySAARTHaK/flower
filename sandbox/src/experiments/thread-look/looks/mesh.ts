@@ -152,7 +152,8 @@ function lamps(mesh: Mesh, light: Light): Group {
   const behind = new DirectionalLight(new Color(1, 0.96, 0.92), light.behind);
   behind.position.copy(BEHIND).multiplyScalar(radius + 5).add(center);
   behind.target.position.copy(center);
-  const sky = new HemisphereLight(new Color(0.85, 0.9, 1), new Color(0.5, 0.47, 0.44), light.sky);
+  // A warm, diffused ambient: these are cut flowers on a windowsill, not out under a blue sky.
+  const sky = new HemisphereLight(new Color(0.96, 0.94, 0.9), new Color(0.52, 0.47, 0.42), light.sky);
   group.add(sun, sun.target, behind, behind.target, sky);
   return group;
 }

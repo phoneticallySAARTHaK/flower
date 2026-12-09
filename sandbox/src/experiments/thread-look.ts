@@ -2,8 +2,8 @@
  * PROTOTYPE, throwaway. Tickets: "Which rendering technique gives the thread look?" and "How do we
  * generate the carnation bloom's shape?"
  *
- * A coded carnation in variants modelled on the reference photos (thread-look/carnation/variants.ts),
- * stepped through with the bar at the bottom of the page, the ← → keys or `?variant=red|white-red`.
+ * A coded carnation in variants modelled on the reference photos (thread-look/carnation/variants/index.ts),
+ * stepped through with the bar at the bottom of the page, the ← → keys or `?variant=red|white-red|orange`.
  * It can be drawn three ways, each one a "look" in its own file, picked with `?look=<key>` or the
  * control panel (top right). Solid mesh is the default:
  *
@@ -16,7 +16,7 @@
  *             through the petals; no strands and no Backdrop.
  *
  * Dots and Stitches also draw the Backdrop: 1 px grey lines at alpha 0.2 behind the bloom, on black. Solid mesh
- * is lit instead: it gets the variant's photo background and lighting (variants.ts) and is tone-mapped.
+ * is lit instead: it gets the variant's photo background and lighting (variants/index.ts) and is tone-mapped.
  *
  * The flower is built from surfaces (petals, calyx, epicalyx scales, stem), each a function of (s, v);
  * a look only ever sees surfaces. Everything here is written from scratch: no code from the Original.
@@ -24,7 +24,9 @@
  * Layout (this file is the experiment: the page, the URL, the panel and bench wiring):
  *   thread-look/look.ts        the `Look` interface every look implements, and the shared counts
  *   thread-look/looks/*.ts     one file per look; looks/index.ts is the registry (new look: one file + one line)
- *   thread-look/carnation/*.ts the carnation: settings and forms, petal, calyx/epicalyx/stem, colours, bloom
+ *   thread-look/carnation/*.ts the carnation: settings and forms, petal, calyx/epicalyx/stem, bloom
+ *   thread-look/carnation/variants/  one file per reference-photo variant, listed in variants/index.ts
+ *   thread-look/carnation/patterns/  one file per petal colour pattern, listed in patterns/index.ts
  *   thread-look/surface.ts, color.ts, strands.ts, backdrop.ts, sway.ts, gpu.ts, math.ts
  *                              the shared parts a look takes as input: surfaces and their sampling,
  *                              colours and lighting, edge strands, Backdrop, sway, small GPU helpers
@@ -43,10 +45,10 @@
  * panel, so it can't disturb timings.
  *
  * Settings (URL). public/guide.md lists every one with its range, for people and AI agents; keep it in step.
- *   ?variant=    red (default) or white-red; the carnation, lighting and background below start from it
+ *   ?variant=    red (default), white-red or orange; the carnation, lighting and background below start from it
  *   ?look=       mesh (default), stitches or dots
  *   ?form= ?petals= ?open= ?frill= ?teeth= ?cut= ?rings= ?colour= ?calyx= ?seed=   the carnation (settings.ts)
- *   ?sun= ?skylight= ?backlight= ?contrast= ?floor= ?bounce=   lighting, lit looks only (variants.ts)
+ *   ?sun= ?skylight= ?backlight= ?contrast= ?floor= ?bounce=   lighting, lit looks only (variants/index.ts)
  *   ?bg=rrggbb,rrggbb   background top and bottom, lit looks only
  *   ?zoom= ?turn= ?tilt= ?at=x,y[,z]   the camera: closeness, degrees around and above, the point it circles
  *   ?n= ?m=      marks per bloom, and a multiplier on every count (not for mesh)

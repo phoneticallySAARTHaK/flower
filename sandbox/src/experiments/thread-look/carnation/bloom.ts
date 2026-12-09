@@ -53,15 +53,17 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
     const azimuth =
       settings.rings >= 0.5
         ? (((i % 5) + 0.5 * (ring % 2)) * 2 * Math.PI) / 5 + 0.12 * (random() - 0.5) + phase
-        : i * GOLDEN_ANGLE + phase;
+        : i * GOLDEN_ANGLE + phase + 0.2 * (random() - 0.5);
     // The claw starts on the receptacle deep in the calyx and leaves the mouth further out the later the petal.
     const r0 = 0.55 * calyx.radius * Math.sqrt(t);
     const z0 = -0.8 * calyx.length + 0.05 * calyx.length * (1 - t);
     const mouth = calyx.radius * (0.3 + 0.6 * t);
     const hidden = Math.hypot(mouth - r0, z0);
     // Only a little jitter, so the layers stay in order and don't cut through each other.
-    const bladeAngle = mix(innerAngle, outerAngle, t ** form.centre) + 0.04 * (random() - 0.5);
-    const blade = reach(bladeAngle) * (form.innerBlade + (1 - form.innerBlade) * t) * (0.92 + 0.16 * random()) * grow;
+    const bladeAngle = mix(innerAngle, outerAngle, t ** form.centre) + 0.05 * (random() - 0.5);
+    // No bloom is radially symmetric: one side reaches further out, and the petals differ in length.
+    const lopsided = 1 + 0.13 * Math.sin(3 * azimuth + 1.7) * smooth(0.25, 1, t);
+    const blade = reach(bladeAngle) * (form.innerBlade + (1 - form.innerBlade) * t) * (0.86 + 0.28 * random()) * lopsided * grow;
     surfaces.push(
       petalSurface(
         {
@@ -71,7 +73,7 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
           claw: hidden + 0.03 * outerBlade,
           blade,
           // Broad enough that neighbours overlap and hide each other's straight sides; only the ruffled rims show.
-          halfWidth: blade * 0.85 * (0.92 + 0.16 * random()),
+          halfWidth: blade * 0.92 * (0.88 + 0.24 * random()),
           hidden,
           clawAngle: Math.atan2(mouth - r0, -z0),
           bladeAngle,
