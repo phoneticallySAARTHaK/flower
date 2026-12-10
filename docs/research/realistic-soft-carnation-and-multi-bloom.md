@@ -674,3 +674,13 @@ petal packing law for doubles (modelling research §1); exact orange-2 cultivar
 unknown (measurements are from the photo + generic carnation patents, flagged where
 transferred). Triangle counts in §4.3 are computed from the grid formulas
 (`petal.ts:157`, `bloom.ts:86`), cross-checked against the guide's 1,481,104 example.
+
+**Prototype verdict (`proto=` A/B, screenshot-checked WebGPU + forced WebGL2):**
+subsurface scattering (`MeshSSSNodeMaterial`, thickness tinted by the petal's own colour,
+through-glow cut to 0.35×) kept as the default — warmer crevices, less chalk; kept toggleable
+(`proto=0` plain physical). Solid-thickness petals (front/back layers + rim skirt, ~2× triangles)
+rejected as built: edge-on central petals read as dark rods/outlines, worse at both thicknesses
+tried (0.022 and 0.01 units). Two geometry/colour changes from the same pass kept outright:
+innermost petals narrower (×0.55 at the centre) and more deeply cupped, so the centre is a tight
+roll instead of flat fans crossing it; and pink vein streaks (`#DE7E97`) in the Orange pattern,
+fading before the rim, as in `orange-2.jpg`.

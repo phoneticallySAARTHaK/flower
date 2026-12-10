@@ -23,6 +23,7 @@ export const APRICOT = hex('#EC9863'); // the orange carnation's body in orange-
 export const APRICOT_BACK = hex('#F0B18A');
 export const APRICOT_PALE = hex('#F6CBA8'); // its pale pink rim
 export const APRICOT_DEEP = hex('#D97A45'); // its orange heart
+export const APRICOT_STREAK = hex('#DE7E97'); // the pink vein streaks running out through orange-2's petals
 
 export const CALYX_DARK = hex('#5C754D');
 export const CALYX_LIGHT = hex('#B2C36E');

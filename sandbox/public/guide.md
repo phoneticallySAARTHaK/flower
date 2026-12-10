@@ -162,6 +162,7 @@ If `n × m × blooms` comes to more than about 4,000,000 marks, the page refuses
 | Parameter | Panel name | For | Default | Range | Effect |
 | --- | --- | --- | --- | --- | --- |
 | `look` | Look | all | `mesh` | `mesh`, `stitches`, `dots` | How the flower is drawn (see Looks). |
+| `proto` | Prototype look | Solid mesh | `1` | 0 – 1, whole number | The softer petal material: `1` (the default) adds a subsurface-scattering translucency, so light bleeds a little way into the petal tissue and the crevices read warm instead of chalky; `0` is the plainer matte physical material. Only affects Solid mesh. |
 | `size` | Mark size (px) / Stitch width (px) | Dots, Stitches | `2` | 0.5 – 8 | Dot width, or stitch width, in screen pixels. |
 | `sw` | Fuzz strand width (px) | Stitches | `1.2` | 0.5 – 6 | Width of the fuzz strands on the petal edges, in screen pixels. |
 | `blend=add` | Glowing fuzz (additive) | Dots, Stitches | off | `add` | The fuzz strands add light, so overlaps glow brighter, instead of blending normally. |

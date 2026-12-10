@@ -1,6 +1,6 @@
 import { mix3, smooth, type V3 } from '../../math';
 import type { Pattern } from './pattern';
-import { APRICOT, APRICOT_BACK, APRICOT_DEEP, APRICOT_PALE, BASE, footOf, streak } from './palette';
+import { APRICOT, APRICOT_BACK, APRICOT_DEEP, APRICOT_PALE, APRICOT_STREAK, BASE, footOf, streak } from './palette';
 
 /**
  * Apricot-orange: a warm orange throat, soft peach through the blade and a cream-pink rim that feathers in.
@@ -19,6 +19,9 @@ export const orange: Pattern = {
     // The throat is a deeper orange, but only just inside the calyx: the flower is soft and high-key.
     const heart = smooth(0.62, 0.1, s) * (0.7 + 0.3 * st);
     mix3(out, APRICOT_DEEP, heart * (back ? 0.2 : 0.62), out);
+    // Pink vein streaks run out from the claw and fade before the rim, as they do in orange-2.
+    const veins = st ** 3 * smooth(0.12, 0.45, s) * smooth(1, 0.72, s);
+    mix3(out, APRICOT_STREAK, veins * (back ? 0.12 : 0.34), out);
     // A narrow pale rim, feathered inward, heavier on the outer petals.
     const band = 0.04 + 0.03 * st;
     mix3(out, APRICOT_PALE, smooth(band + 0.09, band * 0.4, rim) * (back ? 0.3 : 0.42 + 0.28 * outer), out);

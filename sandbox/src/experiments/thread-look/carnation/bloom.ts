@@ -176,8 +176,10 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
           z0,
           claw: hidden + 0.03 * outerBlade,
           blade,
-          // Broad enough that neighbours overlap and hide each other's straight sides; only the ruffled rims show.
-          halfWidth: blade * 0.92 * (0.88 + 0.24 * random()),
+          // Broad enough that neighbours overlap and hide each other's straight sides; only the ruffled rims
+          // show. The innermost petals stay narrower: upright fans as wide as the outer petals would lie flat
+          // across the centre in long straight edges, where the real knot is a tight roll of narrow petals.
+          halfWidth: blade * 0.92 * (0.88 + 0.24 * random()) * (0.55 + 0.45 * smooth(0, 0.35, t)),
           hidden,
           clawAngle: Math.atan2(mouth - r0, -z0),
           bladeAngle,
@@ -186,7 +188,8 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
           // and cup differ a little, as living petals do.
           curl: (0.38 * o * t * t - 0.38 * (1 - t) ** 2 * smooth(0.2, 0.7, o)) * (0.75 + 0.5 * random()),
           // Shallow: neighbouring layers sit only about a tenth of a unit apart, and deeper cups cut through them.
-          cup: (0.06 + 0.1 * (1 - t)) * (0.7 + 0.6 * random()),
+          // The innermost petals cup a little deeper, rolling the narrow knot up instead of leaving it flat.
+          cup: (0.06 + 0.1 * (1 - t)) * (0.7 + 0.6 * random()) * (1 + 0.9 * (1 - smooth(0, 0.3, t))),
           // Inner petals are a little more crumpled than the broad outer ones.
           frill: settings.frill * (1 + 0.25 * (1 - t)) * (0.8 + 0.4 * random()),
           teeth: Math.max(4, Math.round(settings.teeth * Math.sqrt(blade / (outerBlade * grow)) * (0.85 + 0.3 * random()))),
