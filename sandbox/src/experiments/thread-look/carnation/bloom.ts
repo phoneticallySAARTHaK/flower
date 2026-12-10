@@ -7,7 +7,7 @@ import { seededRandom } from '../../../experiment';
 import type { Surface } from '../surface';
 import { smooth, type V3 } from '../math';
 import { petalColor } from './colour';
-import { calyxSurface, epicalyxSurface, stemSurface, type CalyxSpec } from './calyx';
+import { calyxSurface, epicalyxSurface, leafSurface, stemSurface, type CalyxSpec } from './calyx';
 import { petalSurface } from './petal';
 import { type Placement, placer } from './place';
 import { type CarnationSettings, FORMS } from './settings';
@@ -167,7 +167,9 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
     // Length jitter too is kept small near the centre, so no short inner petal leaves the calyx mouth showing.
     const lenSpread = smooth(0.02, 0.3, t);
     const lenJitter = 0.94 - 0.14 * lenSpread + (0.12 + 0.28 * lenSpread) * random();
-    const blade = reach(bladeAngle) * (form.innerBlade + (1 - form.innerBlade) * t) * lenJitter * lopsided * grow;
+    // Innermost blades stop a little short of the ball too, so their tips ring the heart instead of crossing over it.
+    const blade =
+      reach(bladeAngle) * (form.innerBlade + (1 - form.innerBlade) * t) * lenJitter * lopsided * grow * (0.82 + 0.18 * smooth(0, 0.3, t));
     surfaces.push(
       petalSurface(
         {
@@ -186,12 +188,14 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
           // Outer petals roll gently outward at the tip; inner ones tuck in over the centre — enough to meet
           // and cover the mouth of the calyx, not so much that they fold back into shards. Every petal's curl
           // and cup differ a little, as living petals do.
-          curl: (0.38 * o * t * t - 0.38 * (1 - t) ** 2 * smooth(0.2, 0.7, o)) * (0.75 + 0.5 * random()),
+          // The innermost petals fold further in over the centre (the extra term dies out by t = 0.3), so their
+          // tips tuck down over the heart instead of spearing across it as upright planes.
+          curl: (0.38 * o * t * t - (0.38 + 0.5 * (1 - smooth(0, 0.3, t)) ** 2) * (1 - t) ** 2 * smooth(0.2, 0.7, o)) * (0.75 + 0.5 * random()),
           // Shallow: neighbouring layers sit only about a tenth of a unit apart, and deeper cups cut through them.
           // The innermost petals cup a little deeper, rolling the narrow knot up instead of leaving it flat.
-          cup: (0.06 + 0.1 * (1 - t)) * (0.7 + 0.6 * random()) * (1 + 0.9 * (1 - smooth(0, 0.3, t))),
-          // Inner petals are a little more crumpled than the broad outer ones.
-          frill: settings.frill * (1 + 0.25 * (1 - t)) * (0.8 + 0.4 * random()),
+          cup: (0.06 + 0.1 * (1 - t)) * (0.7 + 0.6 * random()) * (1 + 0.55 * (1 - smooth(0, 0.3, t))),
+          // Crumple grows outward: in the photos the broad outer petals are the most ruffled part of the head.
+          frill: settings.frill * (0.92 + 0.28 * t) * (0.82 + 0.36 * random()),
           teeth: Math.max(4, Math.round(settings.teeth * Math.sqrt(blade / (outerBlade * grow)) * (0.85 + 0.3 * random()))),
           cut: settings.cut,
           pattern: settings.pattern,
@@ -207,6 +211,17 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
   surfaces.push(heartSurface(calyx, settings.pattern, o, settings.seed * 12.9, place));
   surfaces.push(calyxSurface(calyx, place));
   for (let k = 0; k < 4; k++) surfaces.push(epicalyxSurface(calyx, k, place));
-  surfaces.push(stemSurface(calyx, 0.38 * calyx.radius, opts.stemLength ?? 1.3 * form.diameter, place, opts.bowScale ?? 1));
+  // A single stem runs long enough to leave the frame at the default zoom: a cut stem ending in mid-air
+  // is what makes the flower look like a floating cut-out. Two leaves at the upper nodes ground it further.
+  const stemLength = opts.stemLength ?? 3.2 * form.diameter;
+  const bowScale = opts.bowScale ?? 1;
+  surfaces.push(stemSurface(calyx, 0.38 * calyx.radius, stemLength, place, bowScale));
+  // A lone stem's leaves spread sideways (local ±x is screen left/right in the single placement);
+  // in a bouquet each bloom is spun anyway, so theirs keep the random roll.
+  const leafAz = opts.stemLength ? random() * Math.PI * 2 : 0.35;
+  surfaces.push(leafSurface(calyx, stemLength, bowScale, 0.14, leafAz, form.diameter * 0.62 * (0.9 + 0.2 * random()), (random() - 0.5) * 0.9, place));
+  surfaces.push(
+    leafSurface(calyx, stemLength, bowScale, 0.36, leafAz + Math.PI * (0.8 + 0.4 * random()), form.diameter * 0.5 * (0.9 + 0.2 * random()), (random() - 0.5) * 0.9, place),
+  );
   return surfaces;
 }

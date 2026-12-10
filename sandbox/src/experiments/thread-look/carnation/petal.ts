@@ -62,22 +62,27 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
   const sa = Math.sin(p.azimuth);
   // Irregular lobe field over (v, bf), and a matching irregular rim outline: every petal differs, none repeats.
   const lobeGrid = Float64Array.from({ length: LOBE_COLS * LOBE_ROWS }, (_, k) => (hash(k + 31, p.seed * 1.37) - 0.5) * 2);
+  // A finer second octave, so outer petals crumple at two scales instead of one smooth swell.
+  const LOBE2_COLS = 16;
+  const LOBE2_ROWS = 12;
+  const lobeGrid2 = Float64Array.from({ length: LOBE2_COLS * LOBE2_ROWS }, (_, k) => (hash(k + 211, p.seed * 2.71) - 0.5) * 2);
   const rimLobes = Float64Array.from({ length: 17 }, (_, k) => (hash(k + 71, p.seed * 2.11) - 0.5) * 2);
   const finePhase = hash(91, p.seed) * Math.PI * 2;
   const foldPhase = hash(57, p.seed) * Math.PI * 2;
   // Turgid belly, midrib twist and cup asymmetry, each petal's own (hash of its seed).
   const puff = 0.03 + 0.045 * hash(113, p.seed);
-  const twist = (hash(131, p.seed) - 0.5) * 0.45;
+  // Inner petals twist least: a twisted narrow blade seen from the front is a thin sliver crossing the heart.
+  const twist = (hash(131, p.seed) - 0.5) * 0.45 * (0.3 + 0.7 * p.t);
   const asym = (hash(149, p.seed) - 0.5) * 0.7;
   const cosLerp = (a: number, b: number, t: number): number => a + (b - a) * (0.5 - 0.5 * Math.cos(t * Math.PI));
-  const sampleLobe = (v: number, bf: number): number => {
-    const x = Math.min(Math.max((v * 0.5 + 0.5) * (LOBE_COLS - 1), 0), LOBE_COLS - 1.001);
-    const y = Math.min(Math.max(bf, 0), 1) * (LOBE_ROWS - 1);
+  const sampleLobe = (v: number, bf: number, grid: Float64Array = lobeGrid, cols: number = LOBE_COLS, rows: number = LOBE_ROWS): number => {
+    const x = Math.min(Math.max((v * 0.5 + 0.5) * (cols - 1), 0), cols - 1.001);
+    const y = Math.min(Math.max(bf, 0), 1) * (rows - 1);
     const xi = Math.floor(x);
-    const yi = Math.min(Math.floor(y), LOBE_ROWS - 2);
+    const yi = Math.min(Math.floor(y), rows - 2);
     const xf = x - xi;
     const yf = y - yi;
-    const at = (cx: number, cy: number): number => lobeGrid[cy * LOBE_COLS + cx];
+    const at = (cx: number, cy: number): number => grid[cy * cols + cx];
     return cosLerp(cosLerp(at(xi, yi), at(xi + 1, yi), xf), cosLerp(at(xi, yi + 1), at(xi + 1, yi + 1), xf), yf);
   };
   const rimLobe = (v: number): number => {
@@ -158,11 +163,12 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
       n += puff * hw * (1 - 0.3 * p.t) * Math.max(0, Math.sin(Math.PI * bf)) ** 1.5 * (1 - v * v);
       // Broad irregular lobes, swelling toward the rim; one gentle fold near the edge; fine crinkle only at the edge.
       // No wave runs the blade's length, so nothing reads as a pleat or a wood-grain stripe.
-      const env = smooth(0.45, 1, bf) * (0.25 + 0.75 * smooth(0.65, 1, bf));
+      const env = smooth(0.18, 1, bf) * (0.45 + 0.55 * smooth(0.6, 1, bf));
       const uneven = 0.7 + 0.3 * Math.sin(v * 3.1 + p.seed);
       n += p.frill * hw * 0.16 * env * uneven * sampleLobe(v, bf);
-      n += p.frill * hw * 0.04 * smooth(0.7, 1, bf) * Math.sin(Math.PI * 2.3 * v + foldPhase + 0.8 * bf);
-      n += p.frill * hw * 0.014 * smooth(0.92, 1, bf) * Math.sin(Math.PI * 13 * v + finePhase + 3 * bf);
+      n += p.frill * hw * 0.06 * env * sampleLobe(v, bf, lobeGrid2, LOBE2_COLS, LOBE2_ROWS);
+      n += p.frill * hw * 0.055 * smooth(0.55, 1, bf) * Math.sin(Math.PI * 2.3 * v + foldPhase + 0.8 * bf);
+      n += p.frill * hw * 0.022 * smooth(0.8, 1, bf) * Math.sin(Math.PI * 13 * v + finePhase + 3 * bf);
       const rr = p.r0 + r - n * Math.cos(th);
       const zz = p.z0 + z + n * Math.sin(th);
       return place(rr * ca - x * sa, rr * sa + x * ca, zz, out);

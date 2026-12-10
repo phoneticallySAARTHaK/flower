@@ -18,7 +18,7 @@ Every setting can be put in the page's address as a URL parameter. So a link can
 
 ## What you see
 
-- **The picture:** one carnation on its stem, swaying gently (or a small bunch of up to five, with `blooms=`). The default is a deep red, densely ruffled bloom in hard sunlight against a hazy blue sky.
+- **The picture:** one carnation on its stem — the stem runs out of the bottom of the picture, with a leaf or two at its nodes — swaying gently (or a small bunch of up to five, with `blooms=`; the Orange variant comes as a pair by default). The default is a deep red, densely ruffled bloom in hard sunlight against a hazy blue sky.
 - **The bar at the bottom** (`←  Red  →`) steps through the **variants**. Each variant is a complete flower, lighting and background modelled on a reference photo of a real carnation.
 - **The Settings panel** (top right) has a control for every setting below. Hover over a control (with a mouse) to see a tip explaining it.
 - **The readout** (the HUD, top left; at the bottom on a phone) shows:
@@ -72,7 +72,7 @@ Changing a carnation or lighting setting rebuilds the flower. That takes from un
 | --- | --- | --- | --- |
 | `red` (default) | Red | A bright red bunch in hard, low sunlight; deep red, densely ruffled, in tiers | Standard form, 60 petals, colour 0 (red), frill 1, 34 teeth, cut 0.022. Light: sun 4, skylight 1.8, backlight 1.3, contrast 0.8, floor 0.2, bounce 1. Background `8c9ebe` → `7e7163` (hazy blue sky over a blurred town) |
 | `white-red` | White, red heart | A white carnation in soft indoor light, with red running out from the heart along the veins and a finer fringe | **colour 4**, **frill 1.1**, **44 teeth**, **cut 0.03**, **seed 3**. Light: **sun 3.4**, **skylight 5**, **backlight 1.2**, **contrast 1**, **floor 0.5**, **bounce 0.25**. Background **`b7a590` → `979b95`** (warm candlelight above, grey wood below) |
-| `orange` | Orange | A soft apricot-pink carnation with pale, dusty-pink rims and a warm orange heart, in diffused indoor light against a cream wall | **form 2 (Cutting)**, **46 petals**, **colour 5**, **opening 0.88**, **frill 0.26**, **26 teeth**, **cut 0.015**, **seed 2**. Light: **sun 3.3**, **skylight 3.5**, **backlight 2.2**, **contrast 1.15**, **floor 0.58**, **bounce 0.95**. Background **`e7dbcb` → `d8c6b0`** (a soft cream wall, warm shadow beneath) |
+| `orange` | Orange | A soft apricot-pink carnation with pale, dusty-pink rims and a warm orange heart, in diffused indoor light against a cream wall. Two blooms, like the photo it follows | **form 0 (Standard)**, **62 petals**, **colour 5**, **opening 0.78**, **frill 0.72**, **30 teeth**, **cut 0.016**, **seed 2**, **blooms 2**, **calyx 1.9**. Light: **sun 3.2**, **skylight 3.3**, **backlight 2.2**, **contrast 1.32**, **floor 0.5**, **bounce 0.95**. Background **`e7dbcb` → `d8c6b0`** (a soft cream wall, warm shadow beneath) |
 
 There are only these three variants. To get another colour, use `colour=` (see below).
 
@@ -107,7 +107,7 @@ Defaults shown are the Red variant's; `white-red` and `orange` change some (see 
 | `rings` | Arrangement | `0` | `0` Golden spiral, `1` Rings of five | How the petals are placed around the centre: one spiral, or rings of five. |
 | `colour` | Colour | `0` | `0` – `5` | The colour pattern; see the table below. |
 | `calyx` | Calyx length | `2.6` | 1.5 – 4 | The green tube under the petals: its length over its width. |
-| `blooms` | Blooms | `1` | 1 – 5, whole number | How many blooms stand together, their stems meeting below the picture. Each bloom varies a little in seed, opening and size; in the Solid mesh look the ones behind are drawn a little coarser to keep a bunch fast. Frame a bunch around its middle (its centre is near `0,0.6`), not the single bloom's `0,0.8`. |
+| `blooms` | Blooms | `1` (Orange: `2`) | 1 – 5, whole number | How many blooms stand together, their stems meeting below the picture. Each bloom varies a little in seed, opening and size; in the Solid mesh look the ones behind are drawn a little coarser to keep a bunch fast. Frame a bunch around its middle (its centre is near `0,0.6`), not the single bloom's `0,0.8`. |
 | `seed` | Seed | `1` | 1 – 100, whole number | Same kind of flower, different small irregularities. |
 
 Colour patterns (`colour=`):
