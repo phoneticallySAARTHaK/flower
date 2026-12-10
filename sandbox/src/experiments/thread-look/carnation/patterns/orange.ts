@@ -11,7 +11,7 @@ export const orange: Pattern = {
   paint(s, rim, v, back, t, seed, out: V3): V3 {
     const st = streak(v, seed);
     // Every petal is printed a shade apart, the way a real bloom's are.
-    const tone = 0.94 + 0.12 * (0.5 + 0.5 * Math.sin(seed * 12.9898));
+    const tone = 0.9 + 0.2 * (0.5 + 0.5 * Math.sin(seed * 12.9898));
     const outer = smooth(0.25, 0.95, t); // the outer petals are the palest
     mix3(BASE, back ? APRICOT_BACK : APRICOT, footOf(s), out);
     // Toward the rim the peach washes out to cream, most of all on the broad outer petals.
@@ -21,8 +21,10 @@ export const orange: Pattern = {
     mix3(out, APRICOT_DEEP, heart * (back ? 0.2 : 0.62), out);
     // A narrow pale rim, feathered inward, heavier on the outer petals.
     const band = 0.04 + 0.03 * st;
-    mix3(out, APRICOT_PALE, smooth(band + 0.03, band * 0.5, rim) * (back ? 0.3 : 0.42 + 0.28 * outer), out);
-    for (let k = 0; k < 3; k++) out[k] *= tone;
+    mix3(out, APRICOT_PALE, smooth(band + 0.09, band * 0.4, rim) * (back ? 0.3 : 0.42 + 0.28 * outer), out);
+    // Low-frequency blotch along and across the blade, so the colour is never one flat wash.
+    const blotch = tone * (1 + 0.05 * Math.sin(v * 2.7 + seed * 3) * Math.sin(s * 4.1 + seed * 1.7));
+    for (let k = 0; k < 3; k++) out[k] *= blotch;
     return out;
   },
 };

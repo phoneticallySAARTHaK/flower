@@ -37,13 +37,16 @@ export interface PetalSpec {
   /** 0 innermost → 1 outermost. */
   t: number;
   seed: number;
+  /** Mesh-grid density multiplier (1 = full); background blooms in a bouquet use less. Solid mesh only. */
+  gridScale?: number;
 }
 
 const STEPS = 48;
-// Ruffle levels: waves across the blade, and each level's height as a fraction of its wavelength. As in the
-// photos, a petal shows a few big soft lobes with deep gaps between them, and only its very edge crinkles finely.
-const WAVES = [1.7, 4, 15];
-const HEIGHT = [0.13, 0.22, 0.1];
+// Soft flesh, not pleats: a petal's surface is a few broad, irregular lobes that grow toward the rim, with a
+// gentle fold or two near the edge and fine crinkle only right at it. Regular sine waves across the blade read
+// as a paper fan's pleats (dry and stiff); a hashed lobe field, smoothly interpolated, reads as living tissue.
+const LOBE_COLS = 8;
+const LOBE_ROWS = 7;
 
 function hash(k: number, seed: number): number {
   const x = Math.sin(k * 127.1 + seed * 311.7) * 43758.5453;
@@ -57,11 +60,35 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
   const bladeFrac = p.blade / L;
   const ca = Math.cos(p.azimuth);
   const sa = Math.sin(p.azimuth);
-  const phases = WAVES.map((_, k) => hash(k + 11, p.seed) * Math.PI * 2);
+  // Irregular lobe field over (v, bf), and a matching irregular rim outline: every petal differs, none repeats.
+  const lobeGrid = Float64Array.from({ length: LOBE_COLS * LOBE_ROWS }, (_, k) => (hash(k + 31, p.seed * 1.37) - 0.5) * 2);
+  const rimLobes = Float64Array.from({ length: 17 }, (_, k) => (hash(k + 71, p.seed * 2.11) - 0.5) * 2);
+  const finePhase = hash(91, p.seed) * Math.PI * 2;
+  const foldPhase = hash(57, p.seed) * Math.PI * 2;
+  // Turgid belly, midrib twist and cup asymmetry, each petal's own (hash of its seed).
+  const puff = 0.03 + 0.045 * hash(113, p.seed);
+  const twist = (hash(131, p.seed) - 0.5) * 0.45;
+  const asym = (hash(149, p.seed) - 0.5) * 0.7;
+  const cosLerp = (a: number, b: number, t: number): number => a + (b - a) * (0.5 - 0.5 * Math.cos(t * Math.PI));
+  const sampleLobe = (v: number, bf: number): number => {
+    const x = Math.min(Math.max((v * 0.5 + 0.5) * (LOBE_COLS - 1), 0), LOBE_COLS - 1.001);
+    const y = Math.min(Math.max(bf, 0), 1) * (LOBE_ROWS - 1);
+    const xi = Math.floor(x);
+    const yi = Math.min(Math.floor(y), LOBE_ROWS - 2);
+    const xf = x - xi;
+    const yf = y - yi;
+    const at = (cx: number, cy: number): number => lobeGrid[cy * LOBE_COLS + cx];
+    return cosLerp(cosLerp(at(xi, yi), at(xi + 1, yi), xf), cosLerp(at(xi, yi + 1), at(xi + 1, yi + 1), xf), yf);
+  };
+  const rimLobe = (v: number): number => {
+    const x = Math.min(Math.max((v * 0.5 + 0.5) * 16, 0), 15.999);
+    const i = Math.floor(x);
+    return cosLerp(rimLobes[i], rimLobes[i + 1], x - i);
+  };
 
   const theta = (u: number): number =>
     p.clawAngle +
-    (p.bladeAngle - p.clawAngle) * smooth(uc - 0.05, uc + 0.12, u) +
+    (p.bladeAngle - p.clawAngle) * smooth(uc - 0.1, uc + 0.22, u) +
     p.curl * Math.max(0, (u - uc) / (1 - uc)) ** 2;
   // The spine, integrated once: distance out from the base, height, and angle, at STEPS + 1 points.
   const R = new Float64Array(STEPS + 1);
@@ -88,7 +115,7 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
   };
 
   // Each tooth's notch depth, a little uneven. (No extra-deep cuts: they left long shards sticking out.)
-  const depths = Float64Array.from({ length: Math.ceil(p.teeth) + 2 }, (_, k) => p.cut * (0.65 + 0.7 * hash(k, p.seed)));
+  const depths = Float64Array.from({ length: Math.ceil(p.teeth) + 2 }, (_, k) => p.cut * (0.8 + 0.4 * hash(k, p.seed)));
   const wobble = Float64Array.from({ length: 65 }, (_, i) => 0.2 * Math.sin((i / 32 - 1) * 4.3 + p.seed));
 
   /** How far the notch cuts in at v (0 at a tooth's tip), in blade lengths. */
@@ -97,7 +124,8 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
     const gi = Math.min(Math.floor(g), 63);
     const x = ((v + 1) / 2) * p.teeth + wobble[gi] + (wobble[gi + 1] - wobble[gi]) * (g - gi);
     const k = Math.min(Math.max(Math.floor(x), 0), depths.length - 1);
-    return depths[k] * (1 - Math.abs(2 * (x - Math.floor(x)) - 1));
+    // Rounded scoops between teeth, not a saw's triangular notches: a real carnation rim is crenate-soft.
+    return depths[k] * Math.sin(Math.PI * (x - Math.floor(x))) ** 1.35;
   };
   /** Where the rim is at v, as a fraction of the petal's length: a gentle arc, cut by the teeth, and never
    *  the same twice — a slow wobble keeps the rim from reading as a stamped scallop. */
@@ -107,8 +135,8 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
     bladeFrac *
       (0.4 * (1 - Math.sqrt(1 - Math.min(v * v, 1))) +
         notch(v) +
-        0.045 * Math.sin(2.1 * Math.PI * v + p.seed * 4.7) +
-        0.02 * Math.sin(5.3 * Math.PI * v + p.seed * 2.3));
+        0.05 * rimLobe(v) +
+        0.012 * Math.sin(9.7 * Math.PI * v + finePhase));
   const uAt = (s: number, v: number): number => u0 + s * (rimU(v) - u0);
 
   return {
@@ -122,20 +150,19 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
       const th = TH[i] + (TH[i + 1] - TH[i]) * a;
       const hw = halfWidthAt(u);
       const x = hw * v;
-      // Offset along the petal's normal: cupping, then the ruffles.
-      const bf = Math.max(0, (u - uc) / (1 - uc));
-      // Cupped, and rolled a little about the midrib so each side tucks under one neighbour and over the other, like shingles.
-      let n = p.cup * hw * v * v + 0.12 * hw * v * bf;
-      // The blade stays smooth and cupped for most of its length; the ruffles live in the outer part, the finer
-      // ones nearer the edge. Folds that ran the whole length would meet at the claw like a paper fan's pleats.
-      // A carnation's petals are broad, nearly flat planes that only crinkle as they reach the rim: a slow
-      // undulation the whole way, a medium wave in the outer half, fine crinkles right at the edge.
-      const fades = [smooth(0.3, 1, bf), smooth(0.62, 1, bf), smooth(0.88, 1, bf)];
-      for (let k = 0; k < WAVES.length; k++) {
-        const amplitude = (HEIGHT[k] * 2 * hw) / WAVES[k];
-        // The phase drifts along the blade, so the folds run slantwise and crumple rather than lie in straight pleats.
-        n += p.frill * amplitude * fades[k] * Math.sin(Math.PI * WAVES[k] * v + phases[k] + 2.5 * (k + 1) * bf);
-      }
+      // Offset along the petal's normal: cupping, then the soft lobes.
+      const bf = Math.min(1, Math.max(0, (u - uc) / (1 - uc)));
+      // Cupped (one side a touch deeper than the other), twisted a little about the midrib so each side tucks
+      // under one neighbour and over the other, like shingles, and bellied mid-blade like turgid tissue.
+      let n = p.cup * hw * v * v * (1 + asym * v) + twist * hw * v * bf * bf;
+      n += puff * hw * (1 - 0.3 * p.t) * Math.max(0, Math.sin(Math.PI * bf)) ** 1.5 * (1 - v * v);
+      // Broad irregular lobes, swelling toward the rim; one gentle fold near the edge; fine crinkle only at the edge.
+      // No wave runs the blade's length, so nothing reads as a pleat or a wood-grain stripe.
+      const env = smooth(0.45, 1, bf) * (0.25 + 0.75 * smooth(0.65, 1, bf));
+      const uneven = 0.7 + 0.3 * Math.sin(v * 3.1 + p.seed);
+      n += p.frill * hw * 0.16 * env * uneven * sampleLobe(v, bf);
+      n += p.frill * hw * 0.04 * smooth(0.7, 1, bf) * Math.sin(Math.PI * 2.3 * v + foldPhase + 0.8 * bf);
+      n += p.frill * hw * 0.014 * smooth(0.92, 1, bf) * Math.sin(Math.PI * 13 * v + finePhase + 3 * bf);
       const rr = p.r0 + r - n * Math.cos(th);
       const zz = p.z0 + z + n * Math.sin(th);
       return place(rr * ca - x * sa, rr * sa + x * ca, zz, out);
@@ -153,7 +180,10 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
     size: p.blade,
     fuzz: 1,
     closed: false,
-    // Fine enough across for about ten points per finest crinkle.
-    grid: [36, Math.max(280, Math.round(p.teeth * 10))],
+    // Fine enough across for about ten points per finest crinkle (less for a background bloom).
+    grid: (() => {
+      const g = p.gridScale ?? 1;
+      return [Math.max(10, Math.round(36 * g)), Math.max(90, Math.round(Math.max(280, Math.round(p.teeth * 10)) * g))] as [number, number];
+    })(),
   };
 }

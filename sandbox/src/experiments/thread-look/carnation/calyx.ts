@@ -102,7 +102,7 @@ export function epicalyxSurface(c: CalyxSpec, k: number, place: Place): Surface 
 /** Where the stem's swollen joints (nodes) sit, as fractions of its length from the top. */
 const NODES = [0.36, 0.78];
 
-export function stemSurface(c: CalyxSpec, radius: number, length: number, place: Place): Surface {
+export function stemSurface(c: CalyxSpec, radius: number, length: number, place: Place, bowScale = 1): Surface {
   const z0 = -1.02 * c.length;
   return {
     point(s, v, out) {
@@ -111,7 +111,7 @@ export function stemSurface(c: CalyxSpec, radius: number, length: number, place:
       for (const at of NODES) node += Math.exp(-(((s - at) / 0.014) ** 2));
       // Flared under the epicalyx, a little thicker toward the foot, swollen at the joints.
       const r = radius * (1 + 0.5 * smooth(0.04, 0, s) + 0.15 * s) * (1 + 0.25 * node);
-      const bow = 0.07 * length * s * s; // a gentle bow, not a ruler-straight stick
+      const bow = bowScale * 0.07 * length * s * s; // a gentle bow, not a ruler-straight stick
       return place(r * Math.cos(phi) + bow, r * Math.sin(phi), z0 - s * length, out);
     },
     color(_s, v, _back, out) {

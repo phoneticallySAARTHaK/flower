@@ -18,7 +18,7 @@ Every setting can be put in the page's address as a URL parameter. So a link can
 
 ## What you see
 
-- **The picture:** one carnation on its stem, swaying gently. The default is a deep red, densely ruffled bloom in hard sunlight against a hazy blue sky.
+- **The picture:** one carnation on its stem, swaying gently (or a small bunch of up to five, with `blooms=`). The default is a deep red, densely ruffled bloom in hard sunlight against a hazy blue sky.
 - **The bar at the bottom** (`←  Red  →`) steps through the **variants**. Each variant is a complete flower, lighting and background modelled on a reference photo of a real carnation.
 - **The Settings panel** (top right) has a control for every setting below. Hover over a control (with a mouse) to see a tip explaining it.
 - **The readout** (the HUD, top left; at the bottom on a phone) shows:
@@ -72,7 +72,7 @@ Changing a carnation or lighting setting rebuilds the flower. That takes from un
 | --- | --- | --- | --- |
 | `red` (default) | Red | A bright red bunch in hard, low sunlight; deep red, densely ruffled, in tiers | Standard form, 60 petals, colour 0 (red), frill 1, 34 teeth, cut 0.022. Light: sun 4, skylight 1.8, backlight 1.3, contrast 0.8, floor 0.2, bounce 1. Background `8c9ebe` → `7e7163` (hazy blue sky over a blurred town) |
 | `white-red` | White, red heart | A white carnation in soft indoor light, with red running out from the heart along the veins and a finer fringe | **colour 4**, **frill 1.1**, **44 teeth**, **cut 0.03**, **seed 3**. Light: **sun 3.4**, **skylight 5**, **backlight 1.2**, **contrast 1**, **floor 0.5**, **bounce 0.25**. Background **`b7a590` → `979b95`** (warm candlelight above, grey wood below) |
-| `orange` | Orange | A soft apricot-pink carnation with pale, dusty-pink rims and a warm orange heart, in diffused indoor light against a cream wall | **form 2 (Cutting)**, **40 petals**, **colour 5**, **opening 0.9**, **frill 0.35**, **34 teeth**, **cut 0.025**, **seed 2**. Light: **sun 3.6**, **skylight 3**, **backlight 1.5**, **contrast 1.5**, **floor 0.45**, **bounce 0.85**. Background **`e7dbcb` → `d8c6b0`** (a soft cream wall, warm shadow beneath) |
+| `orange` | Orange | A soft apricot-pink carnation with pale, dusty-pink rims and a warm orange heart, in diffused indoor light against a cream wall | **form 2 (Cutting)**, **46 petals**, **colour 5**, **opening 0.88**, **frill 0.26**, **26 teeth**, **cut 0.015**, **seed 2**. Light: **sun 3.3**, **skylight 3.5**, **backlight 2.2**, **contrast 1.15**, **floor 0.58**, **bounce 0.95**. Background **`e7dbcb` → `d8c6b0`** (a soft cream wall, warm shadow beneath) |
 
 There are only these three variants. To get another colour, use `colour=` (see below).
 
@@ -107,6 +107,7 @@ Defaults shown are the Red variant's; `white-red` and `orange` change some (see 
 | `rings` | Arrangement | `0` | `0` Golden spiral, `1` Rings of five | How the petals are placed around the centre: one spiral, or rings of five. |
 | `colour` | Colour | `0` | `0` – `5` | The colour pattern; see the table below. |
 | `calyx` | Calyx length | `2.6` | 1.5 – 4 | The green tube under the petals: its length over its width. |
+| `blooms` | Blooms | `1` | 1 – 5, whole number | How many blooms stand together, their stems meeting below the picture. Each bloom varies a little in seed, opening and size; in the Solid mesh look the ones behind are drawn a little coarser to keep a bunch fast. Frame a bunch around its middle (its centre is near `0,0.6`), not the single bloom's `0,0.8`. |
 | `seed` | Seed | `1` | 1 – 100, whole number | Same kind of flower, different small irregularities. |
 
 Colour patterns (`colour=`):
@@ -154,7 +155,7 @@ These follow the mouse and touch controls, so dragging updates them too.
 | `n` | Marks per bloom | `621667` | 10000 – 4000000, whole number | How many dots make up the flower (Stitches use a quarter as many, as each is about four dots long). More is richer and slower. |
 | `m` | Density × | `1` | 0.1 – 4 | Multiplies every count at once: dots, fuzz strands and the faint background lines. |
 
-If `n × m` comes to more than about 4,000,000 marks, the page refuses to build it. The readout then says "Not drawn: about … marks is over the 4,000,000 limit", and the last flower that fitted stays on screen. Lower `n` or `m`.
+If `n × m × blooms` comes to more than about 4,000,000 marks, the page refuses to build it. The readout then says "Not drawn: about … marks is over the 4,000,000 limit", and the last flower that fitted stays on screen. Lower `n`, `m` or `blooms`.
 
 ### Look settings (panel folder "Look")
 
@@ -199,6 +200,8 @@ Each link opens the page as described. Combine parameters with `&`.
 | The default: red carnation in sunlight | <https://phoneticallysaarthak.github.io/flower/> |
 | The white carnation with a red heart | <https://phoneticallysaarthak.github.io/flower/?variant=white-red> |
 | The orange carnation | <https://phoneticallysaarthak.github.io/flower/?variant=orange> |
+| Two orange blooms together | <https://phoneticallysaarthak.github.io/flower/?variant=orange&blooms=2&zoom=1.28&tilt=14&at=0,0.55> |
+| A trio of orange blooms | <https://phoneticallysaarthak.github.io/flower/?variant=orange&blooms=3&zoom=1.05&tilt=18&turn=-6&at=0,0.55> |
 | The orange carnation from above | <https://phoneticallysaarthak.github.io/flower/?variant=orange&tilt=70&zoom=2.4&at=0,0.8> |
 | Looking down into the bloom | <https://phoneticallysaarthak.github.io/flower/?tilt=55&zoom=1.6&at=0,0.8> |
 | Close-up of the bloom | <https://phoneticallysaarthak.github.io/flower/?zoom=2.5&at=0,0.8> |
@@ -217,7 +220,7 @@ Each link opens the page as described. Combine parameters with `&`.
 ## Answering common questions
 
 - **"Can I make it blue / yellow / purple?"** Only the six patterns under `colour=` exist; there is no free colour picker for the petals. The background (`bg=`) can be any colour.
-- **"Can I show more than one flower?"** No. The page draws one carnation.
+- **"Can I show more than one flower?"** Yes: `blooms=2` to `blooms=5` (see `blooms` above). The blooms differ a little from one another and their stems meet below the picture, like a small bunch.
 - **"Can I download the model or a video?"** No. Take a screenshot (add `clean&still` first), or share the link.
 - **"Why is it slow or black on my device?"** It needs a browser with WebGPU or WebGL2. Building the flower takes a few seconds on slower devices. `dpr=1` makes each frame cheaper. For Stitches and Dots, a lower `n` or `m` helps too.
 - **"How do I get back to normal?"** Press Reset in the panel, or open the base URL with nothing after it.

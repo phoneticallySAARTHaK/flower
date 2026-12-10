@@ -2,7 +2,8 @@
  * Solid mesh: each surface as a smooth triangle mesh, shaded to look like the photos:
  *  - occlusion baked per vertex (occlusion.ts): the gaps between ruffles and the inside of the bloom go
  *    dark, and darker colours get deeper rather than greyer (a red petal's shadow is a deep red);
- *  - matte: light scatters evenly off the petals, with no highlight or sheen (those read as plastic or satin);
+ *  - matte-shiny: mostly diffuse, with a soft sheen tinted by the petal's own colour and the faintest clearcoat,
+ *    like the dome-celled epidermis of a real carnation petal ("matte-shiny" in cultivar descriptions);
  *  - thin petals let light through: a face turned away from a lamp still glows dimly in its own colour;
  *  - the variant's photo lighting: a warm sun with soft shadows, a sky fill and a light from behind.
  * The page tone-maps it and puts the variant's background behind it (see `lit`).
@@ -16,7 +17,7 @@ import {
   Group,
   HemisphereLight,
   Mesh,
-  MeshLambertNodeMaterial,
+  MeshPhysicalNodeMaterial,
   Vector3,
 } from 'three/webgpu';
 import { attribute, dot, normalWorld, positionGeometry, smoothstep, uniform } from 'three/tsl';
@@ -92,6 +93,34 @@ function surfaceMesh(surfaces: Measured[], light: Light): Mesh {
     }
   }
 
+  // Rim normals: frame()'s finite difference is finer than the mesh facets there, so tooth and crinkle facets
+  // sparkle like dry serration. One smoothing pass along each outer row (s > 0.7) softens the shading while
+  // the geometry keeps its teeth.
+  {
+    let first = 0;
+    for (const m of surfaces) {
+      const [ns, nv] = m.surface.grid;
+      for (let i = 0; i <= ns; i++) {
+        if (1 - (1 - i / ns) ** 1.5 <= 0.7) continue;
+        const row = first + i * (nv + 1);
+        for (let j = 1; j < nv; j++) {
+          const at = (jj: number): number => (row + jj) * 3;
+          const a = at(j - 1);
+          const b = at(j);
+          const c = at(j + 1);
+          let x = normals[a] + 2 * normals[b] + normals[c];
+          let y = normals[a + 1] + 2 * normals[b + 1] + normals[c + 1];
+          let z = normals[a + 2] + 2 * normals[b + 2] + normals[c + 2];
+          const l = Math.hypot(x, y, z) || 1;
+          normals[b] = x / l;
+          normals[b + 1] = y / l;
+          normals[b + 2] = z / l;
+        }
+      }
+      first += (ns + 1) * (nv + 1);
+    }
+  }
+
   // Colours, once the whole mesh exists to say how buried each vertex is.
   const open = occlusion(position, normals, index);
   const fronts = new Float32Array(verts * 3);
@@ -119,15 +148,27 @@ function surfaceMesh(surfaces: Measured[], light: Light): Mesh {
   geometry.setAttribute('colb', new BufferAttribute(backs, 3));
   geometry.setIndex(new BufferAttribute(index, 1));
 
-  // Matte: diffuse only, no highlight and no sheen.
-  const material = new MeshLambertNodeMaterial({ side: DoubleSide });
+  // Matte-shiny: diffuse-dominant physical material. A broad roughness and low specular give the moist soft
+  // scatter of petal tissue; the sheen, tinted by the petal's own (front/back-aware) colour, lifts grazing
+  // edges like velvet without a gloss highlight; the faintest clearcoat is the moisture film. No transmission:
+  // petals scatter light, they are not glass, and transmission would cost an extra scene pass.
+  const material = new MeshPhysicalNodeMaterial({
+    side: DoubleSide,
+    roughness: 0.62,
+    metalness: 0,
+    specularIntensity: 0.35,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.55,
+    sheenRoughness: 0.55,
+  });
   const base = facingColor(positionGeometry, attribute('normal', 'vec3'), attribute('col', 'vec3'), attribute('colb', 'vec3'));
   material.colorNode = base;
+  material.sheenNode = base.mul(0.4);
   // Where a face turns away from a lamp, that lamp still shows through the thin petal, dimly and the same from
   // every viewpoint (a glow that followed the eye would read as shine).
   const through = (dir: Vector3, strength: number) =>
     smoothstep(0, 0.9, dot(normalWorld, uniform(dir)).negate()).mul(strength);
-  material.emissiveNode = base.mul(through(SUN, 0.11 * light.sun).add(through(BEHIND, 0.15 * light.behind)));
+  material.emissiveNode = base.mul(through(SUN, 0.07 * light.sun).add(through(BEHIND, 0.09 * light.behind)));
   const mesh = unculled(new Mesh(geometry, material));
   mesh.castShadow = true;
   mesh.receiveShadow = true;
