@@ -5,8 +5,9 @@
  */
 import { seededRandom } from '../../../experiment';
 import type { Surface } from '../surface';
-import { smooth } from '../math';
-import { calyxSurface, epicalyxSurface, stemSurface, type CalyxSpec } from './calyx';
+import { smooth, type V3 } from '../math';
+import { petalColor } from './colour';
+import { calyxSurface, epicalyxSurface, leafSurface, stemSurface, type CalyxSpec } from './calyx';
 import { petalSurface } from './petal';
 import { type Placement, placer } from './place';
 import { type CarnationSettings, FORMS } from './settings';
@@ -18,11 +19,108 @@ const PLACEMENT: Placement = { x: 0, y: 0.55, z: 0, tilt: 0.85, turn: 0.2, spin:
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 
-export function carnationSurfaces(settings: CarnationSettings): Surface[] {
-  return bloomSurfaces(settings, PLACEMENT, seededRandom(settings.seed * 101));
+interface BloomOpts {
+  /** Mesh-grid density for this bloom (background blooms in a bouquet use less). */
+  gridScale?: number;
+  /** Stem length in bloom-local units; a bouquet bloom's stem reaches the shared root point instead. */
+  stemLength?: number;
+  /** How much the stem bows sideways (1 = a single stem's gentle curve; a bouquet's stems bow less so they meet). */
+  bowScale?: number;
 }
 
-function bloomSurfaces(settings: CarnationSettings, placement: Placement, random: () => number): Surface[] {
+/** Where a bouquet's stems meet, below the frame: every bloom's axis points away from here, so they converge. */
+const ROOT: [number, number, number] = [0, -3.3, -1.3];
+const hash01 = (n: number): number => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const clamp01 = (x: number): number => Math.min(1, Math.max(0.05, x));
+
+export function carnationSurfaces(settings: CarnationSettings): Surface[] {
+  const count = Math.min(5, Math.max(1, Math.round(settings.blooms || 1)));
+  if (count === 1) return bloomSurfaces(settings, PLACEMENT, seededRandom(settings.seed * 101));
+  // A small bouquet: a hero bloom front-right (the orange-2 pair's right flower), a slightly smaller one
+  // back-left, then fuller members behind. Each bloom keeps the variant's colour and form (unless the slot
+  // says otherwise) but turns, opens and sizes a little differently, and is drawn coarser the further back
+  // it sits, so three blooms cost about as much as one and a half.
+  const table: { c: [number, number, number]; scale: number; dOpen: number; petals: number; frill: number; grid: number; form?: number }[] = [
+    { c: [0.62, 0.32, 0.4], scale: 1, dOpen: 0, petals: 1, frill: 1, grid: 1 },
+    { c: [-0.78, 0.92, -0.3], scale: 0.87, dOpen: -0.1, petals: 0.9, frill: 1.1, grid: 0.65 },
+    { c: [0.1, 1.45, -0.8], scale: 0.82, dOpen: -0.24, petals: 1, frill: 0.9, grid: 0.4, form: 1 },
+    { c: [-1.15, 0.45, -0.85], scale: 0.8, dOpen: -0.12, petals: 0.9, frill: 1.05, grid: 0.5 },
+    { c: [1.05, 1.15, -0.75], scale: 0.72, dOpen: -0.3, petals: 1, frill: 0.95, grid: 0.4, form: 1 },
+  ];
+  const surfaces: Surface[] = [];
+  for (let i = 0; i < count; i++) {
+    const slot = table[i];
+    const seed = settings.seed + i * 37;
+    const formIndex = slot.form ?? settings.form;
+    const form = FORMS[formIndex] ?? FORMS[0];
+    const s: CarnationSettings = {
+      ...settings,
+      form: formIndex,
+      seed,
+      opening: clamp01(settings.opening + slot.dOpen),
+      petals: Math.max(8, Math.round((slot.form !== undefined ? form.petals : settings.petals) * slot.petals)),
+      frill: settings.frill * slot.frill,
+      teeth: Math.max(4, Math.round(settings.teeth * (0.85 + 0.3 * hash01(seed * 3.1)))),
+      cut: settings.cut * (0.85 + 0.3 * hash01(seed * 5.7)),
+    };
+    // Axis away from the root point (placer maps the axis to (cos tilt·sin turn, sin tilt, cos tilt·cos turn)),
+    // so this bloom's stem runs back down to where the others meet.
+    const d = [slot.c[0] - ROOT[0], slot.c[1] - ROOT[1], slot.c[2] - ROOT[2]];
+    const dist = Math.hypot(d[0], d[1], d[2]);
+    const tilt = Math.asin(Math.min(1, Math.max(-1, d[1] / dist))) + (hash01(seed * 7.3) - 0.5) * 0.08;
+    const turn = Math.atan2(d[0], d[2]) + (hash01(seed * 9.7) - 0.5) * 0.08;
+    const calyxLen = s.calyx * 2 * form.calyxRadius;
+    const stemLength = Math.max(0.6, (dist + 1.5) / slot.scale - 1.02 * calyxLen);
+    const placement: Placement = {
+      x: slot.c[0],
+      y: slot.c[1],
+      z: slot.c[2],
+      tilt,
+      turn,
+      spin: hash01(seed * 11.3) * Math.PI * 2,
+      scale: slot.scale,
+    };
+    surfaces.push(...bloomSurfaces(s, placement, seededRandom(seed * 101), { gridScale: slot.grid, stemLength, bowScale: 0.3 }));
+  }
+  return surfaces;
+}
+
+/**
+ * The tight knot of innermost petals at the calyx mouth: a small folded dome in the petal's own colour.
+ * The innermost drawn petals ring it but do not always meet over the centre, and without the knot the
+ * green mouth of the calyx shows through as a speck when the bloom is open. Low and scalloped, it reads
+ * as the folded heart of the bloom rather than a cap, and it sinks as the bloom closes into a bud.
+ */
+function heartSurface(calyx: CalyxSpec, pattern: number, opening: number, seed: number, place: (x: number, y: number, z: number, out: V3) => V3): Surface {
+  const rBase = 0.92 * calyx.radius;
+  const height = calyx.radius * (0.7 + 1.5 * smooth(0.2, 0.7, opening));
+  const z0 = -0.35 * calyx.radius;
+  const fold = (phi: number): number => 1 + 0.16 * Math.sin(5 * phi + seed) + 0.07 * Math.sin(11 * phi + seed * 1.7);
+  return {
+    point(s, v, out) {
+      const phi = -Math.PI * v + calyx.spin; // minus, as in the calyx, so the front face points outward
+      const r = rBase * Math.pow(Math.max(Math.cos((s * Math.PI) / 2), 0), 0.7) * fold(phi);
+      const z = z0 + height * Math.sin((s * Math.PI) / 2) + height * 0.08 * Math.sin(6 * phi + seed) * Math.sin(s * Math.PI);
+      return place(r * Math.cos(phi), r * Math.sin(phi), z, out);
+    },
+    color(s, v, back, out) {
+      const phi = -Math.PI * v + calyx.spin;
+      return petalColor(pattern, 0.12 + 0.35 * s, 0.6, Math.sin(phi + seed), back, 0, seed * 4.43, out);
+    },
+    light(s) {
+      return 0.5 + 0.5 * s;
+    },
+    size: height + rBase,
+    fuzz: 0,
+    closed: true,
+    grid: [16, 40],
+  };
+}
+
+function bloomSurfaces(settings: CarnationSettings, placement: Placement, random: () => number, opts: BloomOpts = {}): Surface[] {
   const form = FORMS[settings.form] ?? FORMS[0];
   const place = placer(placement);
   const o = settings.opening;
@@ -50,20 +148,28 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
   for (let i = 0; i < n; i++) {
     const t = n > 1 ? i / (n - 1) : 1;
     const ring = Math.floor(i / 5);
+    // The innermost petals keep to their spiral until they are long enough to cover the centre; the
+    // irregularity grows outward, where a gap only shows another petal behind it.
+    const jitter = 0.35 + 0.65 * t;
     const azimuth =
       settings.rings >= 0.5
-        ? (((i % 5) + 0.5 * (ring % 2)) * 2 * Math.PI) / 5 + 0.12 * (random() - 0.5) + phase
-        : i * GOLDEN_ANGLE + phase + 0.2 * (random() - 0.5);
+        ? (((i % 5) + 0.5 * (ring % 2)) * 2 * Math.PI) / 5 + 0.24 * jitter * (random() - 0.5) + phase
+        : i * GOLDEN_ANGLE + phase + 0.26 * jitter * (random() - 0.5);
     // The claw starts on the receptacle deep in the calyx and leaves the mouth further out the later the petal.
     const r0 = 0.55 * calyx.radius * Math.sqrt(t);
     const z0 = -0.8 * calyx.length + 0.05 * calyx.length * (1 - t);
     const mouth = calyx.radius * (0.3 + 0.6 * t);
     const hidden = Math.hypot(mouth - r0, z0);
     // Only a little jitter, so the layers stay in order and don't cut through each other.
-    const bladeAngle = mix(innerAngle, outerAngle, t ** form.centre) + 0.05 * (random() - 0.5);
+    const bladeAngle = mix(innerAngle, outerAngle, t ** form.centre) + 0.08 * jitter * (random() - 0.5);
     // No bloom is radially symmetric: one side reaches further out, and the petals differ in length.
-    const lopsided = 1 + 0.13 * Math.sin(3 * azimuth + 1.7) * smooth(0.25, 1, t);
-    const blade = reach(bladeAngle) * (form.innerBlade + (1 - form.innerBlade) * t) * (0.86 + 0.28 * random()) * lopsided * grow;
+    const lopsided = 1 + (0.2 * Math.sin(3 * azimuth + 1.7) + 0.08 * Math.sin(7 * azimuth + phase)) * smooth(0.25, 1, t);
+    // Length jitter too is kept small near the centre, so no short inner petal leaves the calyx mouth showing.
+    const lenSpread = smooth(0.02, 0.3, t);
+    const lenJitter = 0.94 - 0.14 * lenSpread + (0.12 + 0.28 * lenSpread) * random();
+    // Innermost blades stop a little short of the ball too, so their tips ring the heart instead of crossing over it.
+    const blade =
+      reach(bladeAngle) * (form.innerBlade + (1 - form.innerBlade) * t) * lenJitter * lopsided * grow * (0.82 + 0.18 * smooth(0, 0.3, t));
     surfaces.push(
       petalSurface(
         {
@@ -72,30 +178,50 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
           z0,
           claw: hidden + 0.03 * outerBlade,
           blade,
-          // Broad enough that neighbours overlap and hide each other's straight sides; only the ruffled rims show.
-          halfWidth: blade * 0.92 * (0.88 + 0.24 * random()),
+          // Broad enough that neighbours overlap and hide each other's straight sides; only the ruffled rims
+          // show. The innermost petals stay narrower: upright fans as wide as the outer petals would lie flat
+          // across the centre in long straight edges, where the real knot is a tight roll of narrow petals.
+          halfWidth: blade * 0.92 * (0.88 + 0.24 * random()) * (0.55 + 0.45 * smooth(0, 0.35, t)),
           hidden,
           clawAngle: Math.atan2(mouth - r0, -z0),
           bladeAngle,
-          // Outer petals roll outward at the tip; inner ones fold in over the centre instead of leaving a hole.
-          curl: 0.55 * o * t * t - 1.1 * (1 - t) ** 2 * smooth(0.2, 0.7, o),
+          // Outer petals roll gently outward at the tip; inner ones tuck in over the centre — enough to meet
+          // and cover the mouth of the calyx, not so much that they fold back into shards. Every petal's curl
+          // and cup differ a little, as living petals do.
+          // The innermost petals fold further in over the centre (the extra term dies out by t = 0.3), so their
+          // tips tuck down over the heart instead of spearing across it as upright planes.
+          curl: (0.38 * o * t * t - (0.38 + 0.5 * (1 - smooth(0, 0.3, t)) ** 2) * (1 - t) ** 2 * smooth(0.2, 0.7, o)) * (0.75 + 0.5 * random()),
           // Shallow: neighbouring layers sit only about a tenth of a unit apart, and deeper cups cut through them.
-          cup: 0.06 + 0.1 * (1 - t),
-          // Inner petals are more crumpled than the broad outer ones.
-          frill: settings.frill * (1 + 0.6 * (1 - t)) * (0.8 + 0.4 * random()),
+          // The innermost petals cup a little deeper, rolling the narrow knot up instead of leaving it flat.
+          cup: (0.06 + 0.1 * (1 - t)) * (0.7 + 0.6 * random()) * (1 + 0.55 * (1 - smooth(0, 0.3, t))),
+          // Crumple grows outward: in the photos the broad outer petals are the most ruffled part of the head.
+          frill: settings.frill * (0.92 + 0.28 * t) * (0.82 + 0.36 * random()),
           teeth: Math.max(4, Math.round(settings.teeth * Math.sqrt(blade / (outerBlade * grow)) * (0.85 + 0.3 * random()))),
           cut: settings.cut,
           pattern: settings.pattern,
           t,
           seed: random() * 1000,
+          gridScale: opts.gridScale,
         },
         place,
       ),
     );
   }
 
+  surfaces.push(heartSurface(calyx, settings.pattern, o, settings.seed * 12.9, place));
   surfaces.push(calyxSurface(calyx, place));
   for (let k = 0; k < 4; k++) surfaces.push(epicalyxSurface(calyx, k, place));
-  surfaces.push(stemSurface(calyx, 0.38 * calyx.radius, 1.3 * form.diameter, place));
+  // A single stem runs long enough to leave the frame at the default zoom: a cut stem ending in mid-air
+  // is what makes the flower look like a floating cut-out. Two leaves at the upper nodes ground it further.
+  const stemLength = opts.stemLength ?? 3.2 * form.diameter;
+  const bowScale = opts.bowScale ?? 1;
+  surfaces.push(stemSurface(calyx, 0.38 * calyx.radius, stemLength, place, bowScale));
+  // A lone stem's leaves spread sideways (local ±x is screen left/right in the single placement);
+  // in a bouquet each bloom is spun anyway, so theirs keep the random roll.
+  const leafAz = opts.stemLength ? random() * Math.PI * 2 : 0.35;
+  surfaces.push(leafSurface(calyx, stemLength, bowScale, 0.14, leafAz, form.diameter * 0.62 * (0.9 + 0.2 * random()), (random() - 0.5) * 0.9, place));
+  surfaces.push(
+    leafSurface(calyx, stemLength, bowScale, 0.36, leafAz + Math.PI * (0.8 + 0.4 * random()), form.diameter * 0.5 * (0.9 + 0.2 * random()), (random() - 0.5) * 0.9, place),
+  );
   return surfaces;
 }

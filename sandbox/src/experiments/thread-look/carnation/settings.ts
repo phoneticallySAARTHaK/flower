@@ -26,6 +26,8 @@ export interface CarnationSettings extends Record<string, number> {
   pattern: number;
   /** Calyx length over its width. */
   calyx: number;
+  /** How many blooms stand in the scene, 1–5; each varies a little in seed, opening and size. */
+  blooms: number;
   seed: number;
 }
 
@@ -50,7 +52,7 @@ export const FORMS: Form[] = [
   { name: 'Spray', diameter: 1.35, petals: 30, teeth: 14, calyxRadius: 0.1, centre: 0.9, innerBlade: 0.6 },
   // A broad, open cut-flower bloom like the orange photos: a wide collar of big reflexed petals around a
   // small, raised, tight knot of them, the way the pair in orange-2.jpg open.
-  { name: 'Cutting', diameter: 2, petals: 40, teeth: 30, calyxRadius: 0.14, centre: 1.35, innerBlade: 0.5 },
+  { name: 'Cutting', diameter: 2, petals: 40, teeth: 30, calyxRadius: 0.14, centre: 1.35, innerBlade: 0.56 },
 ];
 
 /** The panel's Colour menu: one name per pattern, in the order `colour=` indexes them. */
@@ -66,6 +68,7 @@ export const CARNATION_DEFAULTS: CarnationSettings = {
   rings: 0,
   pattern: 0,
   calyx: 2.6,
+  blooms: 1,
   seed: 1,
 };
 
@@ -80,6 +83,7 @@ export const CARNATION_RANGES: Record<keyof CarnationSettings, Range> = {
   rings: [0, 1, 1],
   pattern: [0, PATTERNS.length - 1, 1],
   calyx: [1.5, 4, 0.05],
+  blooms: [1, 5, 1],
   seed: [1, 100, 1],
 };
 
@@ -94,5 +98,6 @@ export const CARNATION_PARAMS: Record<keyof CarnationSettings, string> = {
   rings: 'rings',
   pattern: 'colour',
   calyx: 'calyx',
+  blooms: 'blooms',
   seed: 'seed',
 };

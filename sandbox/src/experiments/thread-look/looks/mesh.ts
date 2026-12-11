@@ -2,8 +2,10 @@
  * Solid mesh: each surface as a smooth triangle mesh, shaded to look like the photos:
  *  - occlusion baked per vertex (occlusion.ts): the gaps between ruffles and the inside of the bloom go
  *    dark, and darker colours get deeper rather than greyer (a red petal's shadow is a deep red);
- *  - matte: light scatters evenly off the petals, with no highlight or sheen (those read as plastic or satin);
- *  - thin petals let light through: a face turned away from a lamp still glows dimly in its own colour;
+ *  - matte-shiny: mostly diffuse, with a soft sheen tinted by the petal's own colour and the faintest clearcoat,
+ *    like the dome-celled epidermis of a real carnation petal ("matte-shiny" in cultivar descriptions);
+ *  - thin petals let light through: a subsurface-scattering translucency by default, plus a dim glow in the
+ *    petal's own colour on faces turned away from a lamp;
  *  - the variant's photo lighting: a warm sun with soft shadows, a sky fill and a light from behind.
  * The page tone-maps it and puts the variant's background behind it (see `lit`).
  */
@@ -16,15 +18,16 @@ import {
   Group,
   HemisphereLight,
   Mesh,
-  MeshLambertNodeMaterial,
+  MeshPhysicalNodeMaterial,
+  MeshSSSNodeMaterial,
   Vector3,
 } from 'three/webgpu';
-import { attribute, dot, normalWorld, positionGeometry, smoothstep, uniform } from 'three/tsl';
+import { attribute, dot, float, normalWorld, positionGeometry, smoothstep, uniform } from 'three/tsl';
 import { facingColor, unculled } from '../gpu';
 import { type V3, fmt, toLinear } from '../math';
 import { occlusion } from '../occlusion';
 import { frame, type Measured, sampleSurfaces } from '../surface';
-import { defineLook } from '../look';
+import { defineLook, tip } from '../look';
 import type { Light } from '../carnation/variants';
 
 /** Where the sun comes from: upper left, in front. */
@@ -61,7 +64,7 @@ function tintOf(surface: Measured['surface'], bounce: number, out: V3): V3 {
 }
 
 /** One mesh for every surface: a grid per surface (finer toward the outer edge, where rims and teeth are). */
-function surfaceMesh(surfaces: Measured[], light: Light): Mesh {
+function surfaceMesh(surfaces: Measured[], light: Light, scattering: boolean): Mesh {
   let verts = 0;
   for (const m of surfaces) verts += (m.surface.grid[0] + 1) * (m.surface.grid[1] + 1);
   const position = new Float32Array(verts * 3);
@@ -92,6 +95,34 @@ function surfaceMesh(surfaces: Measured[], light: Light): Mesh {
     }
   }
 
+  // Rim normals: frame()'s finite difference is finer than the mesh facets there, so tooth and crinkle facets
+  // sparkle like dry serration. One smoothing pass along each outer row (s > 0.7) softens the shading while
+  // the geometry keeps its teeth.
+  {
+    let first = 0;
+    for (const m of surfaces) {
+      const [ns, nv] = m.surface.grid;
+      for (let i = 0; i <= ns; i++) {
+        if (1 - (1 - i / ns) ** 1.5 <= 0.7) continue;
+        const row = first + i * (nv + 1);
+        for (let j = 1; j < nv; j++) {
+          const at = (jj: number): number => (row + jj) * 3;
+          const a = at(j - 1);
+          const b = at(j);
+          const c = at(j + 1);
+          let x = normals[a] + 2 * normals[b] + normals[c];
+          let y = normals[a + 1] + 2 * normals[b + 1] + normals[c + 1];
+          let z = normals[a + 2] + 2 * normals[b + 2] + normals[c + 2];
+          const l = Math.hypot(x, y, z) || 1;
+          normals[b] = x / l;
+          normals[b + 1] = y / l;
+          normals[b + 2] = z / l;
+        }
+      }
+      first += (ns + 1) * (nv + 1);
+    }
+  }
+
   // Colours, once the whole mesh exists to say how buried each vertex is.
   const open = occlusion(position, normals, index);
   const fronts = new Float32Array(verts * 3);
@@ -119,15 +150,45 @@ function surfaceMesh(surfaces: Measured[], light: Light): Mesh {
   geometry.setAttribute('colb', new BufferAttribute(backs, 3));
   geometry.setIndex(new BufferAttribute(index, 1));
 
-  // Matte: diffuse only, no highlight and no sheen.
-  const material = new MeshLambertNodeMaterial({ side: DoubleSide });
+  // Matte-shiny: diffuse-dominant physical material. A broad roughness and low specular give the moist soft
+  // scatter of petal tissue; the sheen, tinted by the petal's own (front/back-aware) colour, lifts grazing
+  // edges like velvet without a gloss highlight; the faintest clearcoat is the moisture film. No transmission:
+  // petals scatter light, they are not glass, and transmission would cost an extra scene pass. By default the
+  // physical base carries three.js's experimental subsurface-scattering approximation (`proto=1`, the
+  // `Prototype look` panel setting): a wrap-scattering translucency tinted by the petal's own colour, so light
+  // bleeds a little way into the tissue as it does in a real petal. Screenshot A/Bs against the plain physical
+  // material (`proto=0`) showed warmer, less chalky crevices; solid-thickness petals were also tried and
+  // rejected (edge-on petals read as dark rods). The hand-made through-glow below is then cut right back.
+  const params = {
+    side: DoubleSide,
+    roughness: 0.62,
+    metalness: 0,
+    specularIntensity: 0.35,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.55,
+    sheenRoughness: 0.55,
+  };
+  const material = scattering ? new MeshSSSNodeMaterial(params) : new MeshPhysicalNodeMaterial(params);
   const base = facingColor(positionGeometry, attribute('normal', 'vec3'), attribute('col', 'vec3'), attribute('colb', 'vec3'));
   material.colorNode = base;
+  material.sheenNode = base.mul(0.4);
+  if (scattering) {
+    const m = material as MeshSSSNodeMaterial; // thickness nodes must be set after construction (they are nulled in it)
+    m.thicknessColorNode = base;
+    m.thicknessAttenuationNode = float(0.35);
+    m.thicknessScaleNode = float(3);
+    m.thicknessPowerNode = float(2.5);
+    m.thicknessDistortionNode = float(0.15);
+    m.thicknessAmbientNode = float(0.04);
+  }
   // Where a face turns away from a lamp, that lamp still shows through the thin petal, dimly and the same from
   // every viewpoint (a glow that followed the eye would read as shine).
   const through = (dir: Vector3, strength: number) =>
     smoothstep(0, 0.9, dot(normalWorld, uniform(dir)).negate()).mul(strength);
-  material.emissiveNode = base.mul(through(SUN, 0.11 * light.sun).add(through(BEHIND, 0.15 * light.behind)));
+  const throughScale = scattering ? 0.35 : 1; // SSS already carries the translucency; the fake glow would blow out the rims
+  material.emissiveNode = base.mul(
+    through(SUN, 0.07 * light.sun * throughScale).add(through(BEHIND, 0.09 * light.behind * throughScale)),
+  );
   const mesh = unculled(new Mesh(geometry, material));
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -162,23 +223,32 @@ export default defineLook({
   key: 'mesh',
   name: 'Solid mesh',
   description: 'Each petal as one smooth surface, in daylight: soft shadows, dark crevices, light through the petals.',
-  defaults: {},
-  params: {},
-  ranges: {},
+  defaults: { proto: 1 },
+  params: { proto: 'proto' },
+  ranges: { proto: [0, 1, 1] },
   strands: 'none',
   backdrop: false,
   lit: true,
   primitives: () => 0, // a fixed mesh; its size doesn't grow with the counts
-  build({ surfaces, marks, light, random, samples }) {
-    const mesh = surfaceMesh(surfaces, light);
+  build({ surfaces, marks, light, random, samples }, settings) {
+    const scattering = Math.round(settings.proto) === 1;
+    const mesh = surfaceMesh(surfaces, light, scattering);
     const object = new Group().add(mesh, lamps(mesh, light));
     sampleSurfaces(surfaces, Math.round(marks / 14), random, (_surface, _s, _v, pos) => {
       samples.push([pos[0], pos[1], pos[2]]);
     });
     const tris = (mesh.geometry.getIndex()?.count ?? 0) / 3;
-    return { object, info: () => `${fmt(tris)} triangles, daylight, baked occlusion` };
+    const trial = scattering ? ' · subsurface scattering' : ' · plain physical petals';
+    return { object, info: () => `${fmt(tris)} triangles, daylight, baked occlusion${trial}` };
   },
-  panel() {
-    // Nothing to set: the mesh has no marks to size.
+  panel(folder, settings, on) {
+    tip(
+      folder
+        .add(settings, 'proto', ...this.ranges.proto)
+        .name('Prototype look')
+        .onChange(() => on.rebuildSoon())
+        .onFinishChange(() => on.rebuildNow()),
+      'A softer-material trial, kept as a switch: 1 (the default) adds a subsurface-scattering translucency, so light bleeds a little way into the petal tissue and crevices read warm instead of chalky; 0 is the plain matte-shiny physical material. Only affects Solid mesh.',
+    );
   },
 });

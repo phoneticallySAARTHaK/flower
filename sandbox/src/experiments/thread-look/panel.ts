@@ -71,6 +71,7 @@ export function controlPanel(state: State, looks: Look[], on: PanelActions): { s
     'Colour patterns from the reference photos.',
   );
   tip(rebuilds(flower.add(f, 'calyx', ...CARNATION_RANGES.calyx).name('Calyx length')), 'The green tube under the petals: its length over its width.');
+  tip(rebuilds(flower.add(f, 'blooms', ...CARNATION_RANGES.blooms).name('Blooms')), 'How many blooms stand together, stems meeting below. Each varies a little in opening, size and seed; ones behind are drawn coarser to keep the scene fast.');
   tip(rebuilds(flower.add(f, 'seed', ...CARNATION_RANGES.seed).name('Seed')), 'A different seed gives the same kind of flower with different small irregularities.');
 
   // Look: how the flower is drawn. A dropdown, then the active look's own section.

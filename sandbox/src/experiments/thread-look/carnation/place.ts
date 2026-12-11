@@ -11,6 +11,8 @@ export interface Placement {
   turn: number;
   /** Turn about the bloom's own axis. */
   spin: number;
+  /** Scales the bloom's own coordinates (a smaller bloom in a bouquet); the position itself is not scaled. */
+  scale?: number;
 }
 
 /** Bloom frame → world. The bloom frame has the axis on +Z and the calyx mouth at z = 0. */
@@ -23,7 +25,11 @@ export function placer(p: Placement): Place {
   const st = Math.sin(p.tilt);
   const cb = Math.cos(p.turn);
   const sb = Math.sin(p.turn);
-  return (x, y, z, out) => {
+  const k = p.scale ?? 1;
+  return (x0, y0, z0, out) => {
+    const x = x0 * k;
+    const y = y0 * k;
+    const z = z0 * k;
     const x1 = x * cs - y * ss;
     const y1 = x * ss + y * cs;
     const y2 = y1 * ct + z * st; // the axis (0, 0, 1) leans to (0, sin tilt, cos tilt)

@@ -99,10 +99,73 @@ export function epicalyxSurface(c: CalyxSpec, k: number, place: Place): Surface 
   };
 }
 
+/**
+ * One stem leaf: lanceolate, clasping the stem at a node, arching out and drooping at the tip, keeled
+ * along the midrib. Without leaves a stem ending in empty air reads instantly as a cut-out object;
+ * a leaf or two at the nodes is what the photos show and what grounds the flower.
+ * `at` is the node's fraction of the stem length (0 at the calyx), `azimuth` around the stem.
+ */
+export function leafSurface(
+  c: CalyxSpec,
+  stemLength: number,
+  bowScale: number,
+  at: number,
+  azimuth: number,
+  length: number,
+  twist: number,
+  place: Place,
+): Surface {
+  const z0 = -1.02 * c.length;
+  const bow = bowScale * 0.07 * stemLength * at * at; // the stem's own bow at this node (stemSurface)
+  const base: V3 = [bow, 0, z0 - at * stemLength];
+  const ca = Math.cos(azimuth);
+  const sa = Math.sin(azimuth);
+  // Spine in (radial, down-the-stem) coordinates: rising out from the node at first (the leaf clasps and
+  // points up-out), arching over, then drooping by the tip — the carnation leaf's silhouette.
+  const spine = (s: number): [number, number] => [length * 1.0 * Math.sin(s * 1.15), length * (-0.35 * s + 0.6 * s * s)];
+  return {
+    point(s, v, out) {
+      const [rr, dd] = spine(s);
+      const dr = length * 1.15 * Math.cos(s * 1.15); // d(radial)/ds, roughly
+      const ddn = length * (-0.35 + 1.2 * s); // d(down)/ds
+      const nl = Math.hypot(dr, ddn) || 1;
+      // Leaf normal in (radial, down) coords, pointing back up toward the flower side.
+      const nr = ddn / nl;
+      const nd = -dr / nl;
+      // Across: mostly tangential, twisted a little along the blade.
+      const tw = twist * s;
+      const across: V3 = [-sa * Math.cos(tw) + ca * nr * Math.sin(tw), ca * Math.cos(tw) + sa * nr * Math.sin(tw), nd * Math.sin(tw)];
+      const normal: V3 = [ca * nr * Math.cos(tw) - (-sa) * Math.sin(tw), sa * nr * Math.cos(tw) - ca * Math.sin(tw), nd * Math.cos(tw)];
+      const w = length * 0.11 * Math.sin(Math.PI * (0.08 + 0.92 * s)) ** 0.9 * (1 + 0.06 * Math.sin(v * 9 + s * 7 + azimuth * 10));
+      const fold = 0.3 * w * (Math.abs(v) - 0.3); // keeled: midrib low, edges lifted
+      const along: V3 = [ca * rr, sa * rr, -dd];
+      return place(
+        base[0] + along[0] + across[0] * v * w + normal[0] * fold,
+        base[1] + along[1] + across[1] * v * w + normal[1] * fold,
+        base[2] + along[2] + across[2] * v * w + normal[2] * fold,
+        out,
+      );
+    },
+    color(s, v, back, out) {
+      // Sage grey-green like the stem, paler at the midrib; the photos' foliage is blue-grey, not mint.
+      mix3(CALYX_DARK, GLAUCOUS, 0.3 + 0.3 * s + smooth(0.14, 0.02, Math.abs(v)) * 0.15 + (back ? 0.12 : 0), out);
+      mix3(out, CALYX_LIGHT, 0.12 * s, out);
+      return mix3(out, CALYX_DARK, 0.2 * smooth(0.7, 1, Math.abs(v)), out);
+    },
+    light(s) {
+      return 0.7 + 0.3 * s;
+    },
+    size: length,
+    fuzz: 0,
+    closed: false,
+    grid: [28, 14],
+  };
+}
+
 /** Where the stem's swollen joints (nodes) sit, as fractions of its length from the top. */
 const NODES = [0.36, 0.78];
 
-export function stemSurface(c: CalyxSpec, radius: number, length: number, place: Place): Surface {
+export function stemSurface(c: CalyxSpec, radius: number, length: number, place: Place, bowScale = 1): Surface {
   const z0 = -1.02 * c.length;
   return {
     point(s, v, out) {
@@ -111,7 +174,7 @@ export function stemSurface(c: CalyxSpec, radius: number, length: number, place:
       for (const at of NODES) node += Math.exp(-(((s - at) / 0.014) ** 2));
       // Flared under the epicalyx, a little thicker toward the foot, swollen at the joints.
       const r = radius * (1 + 0.5 * smooth(0.04, 0, s) + 0.15 * s) * (1 + 0.25 * node);
-      const bow = 0.07 * length * s * s; // a gentle bow, not a ruler-straight stick
+      const bow = bowScale * 0.07 * length * s * s; // a gentle bow, not a ruler-straight stick
       return place(r * Math.cos(phi) + bow, r * Math.sin(phi), z0 - s * length, out);
     },
     color(_s, v, _back, out) {
