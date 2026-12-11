@@ -165,9 +165,9 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
       // No wave runs the blade's length, so nothing reads as a pleat or a wood-grain stripe.
       const env = smooth(0.18, 1, bf) * (0.45 + 0.55 * smooth(0.6, 1, bf));
       const uneven = 0.7 + 0.3 * Math.sin(v * 3.1 + p.seed);
-      n += p.frill * hw * 0.16 * env * uneven * sampleLobe(v, bf);
-      n += p.frill * hw * 0.06 * env * sampleLobe(v, bf, lobeGrid2, LOBE2_COLS, LOBE2_ROWS);
-      n += p.frill * hw * 0.055 * smooth(0.55, 1, bf) * Math.sin(Math.PI * 2.3 * v + foldPhase + 0.8 * bf);
+      n += p.frill * hw * 0.12 * env * uneven * sampleLobe(v, bf);
+      n += p.frill * hw * 0.045 * env * sampleLobe(v, bf, lobeGrid2, LOBE2_COLS, LOBE2_ROWS);
+      n += p.frill * hw * 0.03 * smooth(0.55, 1, bf) * Math.sin(Math.PI * 2.3 * v + foldPhase + 0.8 * bf);
       n += p.frill * hw * 0.022 * smooth(0.8, 1, bf) * Math.sin(Math.PI * 13 * v + finePhase + 3 * bf);
       const rr = p.r0 + r - n * Math.cos(th);
       const zz = p.z0 + z + n * Math.sin(th);

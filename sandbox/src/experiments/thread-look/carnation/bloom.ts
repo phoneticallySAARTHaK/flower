@@ -178,10 +178,11 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
           z0,
           claw: hidden + 0.03 * outerBlade,
           blade,
-          // Broad enough that neighbours overlap and hide each other's straight sides; only the ruffled rims
-          // show. The innermost petals stay narrower: upright fans as wide as the outer petals would lie flat
-          // across the centre in long straight edges, where the real knot is a tight roll of narrow petals.
-          halfWidth: blade * 0.92 * (0.88 + 0.24 * random()) * (0.55 + 0.45 * smooth(0, 0.35, t)),
+          // Measured whole-petal W/L is 0.52–0.70, so the base factor is 0.57 (it was 0.92, which made the
+          // blades wider than long and read as foil); neighbours still overlap at the rims. The innermost
+          // petals stay narrower still: upright fans as wide as the outer petals would lie flat across the
+          // centre in long straight edges, where the real knot is a tight roll of narrow petals.
+          halfWidth: blade * 0.57 * (0.88 + 0.24 * random()) * (0.55 + 0.45 * smooth(0, 0.35, t)),
           hidden,
           clawAngle: Math.atan2(mouth - r0, -z0),
           bladeAngle,

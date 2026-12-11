@@ -24,6 +24,10 @@ export const APRICOT_BACK = hex('#E9A16E'); // undersides run a deeper salmon, s
 export const APRICOT_PALE = hex('#F6CBA8'); // its pale pink rim
 export const APRICOT_DEEP = hex('#D97A45'); // its orange heart
 export const APRICOT_STREAK = hex('#DE7E97'); // the pink vein streaks running out through orange-2's petals
+export const CORAL = hex('#D94F36'); // the odd-red carnation's lit-face albedo (photo mid #FE5D44 divided by its illumination, never the display hex)
+export const CORAL_BACK = hex('#E06447'); // its paler underside
+export const CORAL_DEEP = hex('#B03A24'); // its deep coral heart
+export const CORAL_PALE = hex('#E87A63'); // its pale feathered rim
 
 export const CALYX_DARK = hex('#5C754D');
 export const CALYX_LIGHT = hex('#B2C36E');
