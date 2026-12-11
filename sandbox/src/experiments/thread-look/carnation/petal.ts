@@ -161,13 +161,17 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
       // under one neighbour and over the other, like shingles, and bellied mid-blade like turgid tissue.
       let n = p.cup * hw * v * v * (1 + asym * v) + twist * hw * v * bf * bf;
       n += puff * hw * (1 - 0.3 * p.t) * Math.max(0, Math.sin(Math.PI * bf)) ** 1.5 * (1 - v * v);
-      // Broad irregular lobes, swelling toward the rim; one gentle fold near the edge; fine crinkle only at the edge.
-      // No wave runs the blade's length, so nothing reads as a pleat or a wood-grain stripe.
+      // Broad irregular lobes, swelling toward the rim; fine crinkle only at the edge.
       const env = smooth(0.18, 1, bf) * (0.45 + 0.55 * smooth(0.6, 1, bf));
       const uneven = 0.7 + 0.3 * Math.sin(v * 3.1 + p.seed);
-      n += p.frill * hw * 0.16 * env * uneven * sampleLobe(v, bf);
-      n += p.frill * hw * 0.06 * env * sampleLobe(v, bf, lobeGrid2, LOBE2_COLS, LOBE2_ROWS);
-      n += p.frill * hw * 0.055 * smooth(0.55, 1, bf) * Math.sin(Math.PI * 2.3 * v + foldPhase + 0.8 * bf);
+      n += p.frill * hw * 0.12 * env * uneven * sampleLobe(v, bf);
+      n += p.frill * hw * 0.055 * env * sampleLobe(v, bf, lobeGrid2, LOBE2_COLS, LOBE2_ROWS);
+      // Longitudinal folds: broad pleats running along the blade (varying across it), as a real petal
+      // folds between its veins. Without them the blade is one smooth sheet; with them the light breaks
+      // into folded lobes. The phase drifts along the blade so the folds wander instead of striping, and
+      // a finer second harmonic keeps the mid-blade from sitting as one polished ribbon.
+      n += p.frill * hw * 0.135 * smooth(0.08, 0.55, bf) * Math.sin(Math.PI * 2.3 * v + foldPhase + 0.9 * bf);
+      n += p.frill * hw * 0.035 * smooth(0.15, 0.7, bf) * Math.sin(Math.PI * 4.6 * v + foldPhase * 1.7 + 1.6 * bf);
       n += p.frill * hw * 0.022 * smooth(0.8, 1, bf) * Math.sin(Math.PI * 13 * v + finePhase + 3 * bf);
       const rr = p.r0 + r - n * Math.cos(th);
       const zz = p.z0 + z + n * Math.sin(th);
@@ -182,6 +186,19 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
     light(s) {
       // Shadow: each petal sits under the ones around it, so it darkens toward its base; inner petals sit deeper.
       return (0.1 + 0.9 * smooth(0, 0.95, s) ** 1.3) * (0.7 + 0.3 * p.t);
+    },
+    material(s, v) {
+      // Per-vertex variation (research round 2, E1): the claw and the midrib stay rough and matte,
+      // the moist outer blade turns a little glossier, and the thinnest rim tissue lets the most
+      // light through (thin drives the SSS attenuation/scale in the mesh look). Inner petals are
+      // folded twice over at the heart, so they glow less than the exposed outer blade.
+      const thin = smooth(0.55, 1, s) * (0.45 + 0.55 * p.t);
+      return {
+        roughness: 0.7 - 0.18 * smooth(0, 1, s) + 0.03 * (1 - Math.abs(v)) ** 2,
+        thin,
+        sheen: 0.25 + 0.3 * thin,
+        clearcoat: 0.08 + 0.08 * thin,
+      };
     },
     size: p.blade,
     fuzz: 1,

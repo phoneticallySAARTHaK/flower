@@ -2,8 +2,11 @@
  * Solid mesh: each surface as a smooth triangle mesh, shaded to look like the photos:
  *  - occlusion baked per vertex (occlusion.ts): the gaps between ruffles and the inside of the bloom go
  *    dark, and darker colours get deeper rather than greyer (a red petal's shadow is a deep red);
- *  - matte-shiny: mostly diffuse, with a soft sheen tinted by the petal's own colour and the faintest clearcoat,
- *    like the dome-celled epidermis of a real carnation petal ("matte-shiny" in cultivar descriptions);
+ *  - matte-shiny, varying across each petal: mostly diffuse, with a soft sheen tinted by the petal's own colour
+ *    and the faintest clearcoat, like the dome-celled epidermis of a real carnation petal ("matte-shiny" in
+ *    cultivar descriptions). Roughness, sheen, clearcoat and the translucency strength are per-vertex (the
+ *    `aux` attribute, from each surface's `material(s, v)`): rough matte claw → glossier moist rim, thick
+ *    claw barely glowing → thinnest rim letting the light through;
  *  - thin petals let light through: a subsurface-scattering translucency by default, plus a dim glow in the
  *    petal's own colour on faces turned away from a lamp;
  *  - the variant's photo lighting: a warm sun with soft shadows, a sky fill and a light from behind.
@@ -22,7 +25,7 @@ import {
   MeshSSSNodeMaterial,
   Vector3,
 } from 'three/webgpu';
-import { attribute, dot, float, normalWorld, positionGeometry, smoothstep, uniform } from 'three/tsl';
+import { attribute, dot, float, mix, normalWorld, positionGeometry, smoothstep, uniform, varying, vec3 } from 'three/tsl';
 import { facingColor, unculled } from '../gpu';
 import { type V3, fmt, toLinear } from '../math';
 import { occlusion } from '../occlusion';
@@ -127,6 +130,11 @@ function surfaceMesh(surfaces: Measured[], light: Light, scattering: boolean): M
   const open = occlusion(position, normals, index);
   const fronts = new Float32Array(verts * 3);
   const backs = new Float32Array(verts * 3);
+  // Per-vertex material variation (research round 2, E1): roughness, thinness (SSS strength),
+  // sheen amount and clearcoat, packed as one vec4 attribute and filled from each surface's
+  // optional `material(s, v)` in this same loop. Surfaces without one get the generic matte
+  // defaults below — constant-for-everything was the "airbrushed" tell this replaces.
+  const aux = new Float32Array(verts * 4);
   const c: V3 = [0, 0, 0];
   const tint: V3 = [0, 0, 0];
   n = 0;
@@ -139,6 +147,11 @@ function surfaceMesh(surfaces: Measured[], light: Light, scattering: boolean): M
         const v = (j / nv) * 2 - 1;
         shaded(m.surface.color(s, v, false, c), open.front[n], tint, light, fronts, n * 3);
         shaded(m.surface.color(s, v, true, c), open.back[n], tint, light, backs, n * 3);
+        const mt = m.surface.material?.(s, v) ?? { roughness: 0.62, thin: 0, sheen: 0.18, clearcoat: 0.05 };
+        aux[n * 4] = mt.roughness;
+        aux[n * 4 + 1] = mt.thin;
+        aux[n * 4 + 2] = mt.sheen;
+        aux[n * 4 + 3] = mt.clearcoat;
       }
     }
   }
@@ -148,6 +161,7 @@ function surfaceMesh(surfaces: Measured[], light: Light, scattering: boolean): M
   geometry.setAttribute('normal', new BufferAttribute(normals, 3));
   geometry.setAttribute('col', new BufferAttribute(fronts, 3));
   geometry.setAttribute('colb', new BufferAttribute(backs, 3));
+  geometry.setAttribute('aux', new BufferAttribute(aux, 4));
   geometry.setIndex(new BufferAttribute(index, 1));
 
   // Matte-shiny: diffuse-dominant physical material. A broad roughness and low specular give the moist soft
@@ -171,12 +185,22 @@ function surfaceMesh(surfaces: Measured[], light: Light, scattering: boolean): M
   const material = scattering ? new MeshSSSNodeMaterial(params) : new MeshPhysicalNodeMaterial(params);
   const base = facingColor(positionGeometry, attribute('normal', 'vec3'), attribute('col', 'vec3'), attribute('colb', 'vec3'));
   material.colorNode = base;
-  material.sheenNode = base.mul(0.4);
+  // The E1 aux channel: roughness (glossier rims), clearcoat (waxy film), sheen amount, and —
+  // via `thin` — how strongly the SSS translucency glows, all varying foot → rim per vertex
+  // instead of one constant for the whole flower. The sheen tint is washed a little toward white:
+  // the light scattered back out of a petal is paler mesophyll light, not epidermal pigment. Only
+  // 12% — in linear space a 30% wash added a visible pink veil over saturated reds in screenshots.
+  // (The r187 `diffuseRoughness`/`retroreflectivity` knobs are deliberately not used: stock
+  // MeshSSSNodeMaterial silently drops them — fixed upstream only in an unreleased dev build.)
+  const auxNode = varying(attribute('aux', 'vec4'));
+  material.roughnessNode = auxNode.x;
+  material.clearcoatNode = auxNode.w;
+  material.sheenNode = mix(base, vec3(1.0), float(0.12)).mul(auxNode.z);
   if (scattering) {
     const m = material as MeshSSSNodeMaterial; // thickness nodes must be set after construction (they are nulled in it)
     m.thicknessColorNode = base;
-    m.thicknessAttenuationNode = float(0.35);
-    m.thicknessScaleNode = float(3);
+    m.thicknessAttenuationNode = mix(float(0.12), float(0.55), auxNode.y);
+    m.thicknessScaleNode = mix(float(1.5), float(4), auxNode.y);
     m.thicknessPowerNode = float(2.5);
     m.thicknessDistortionNode = float(0.15);
     m.thicknessAmbientNode = float(0.04);

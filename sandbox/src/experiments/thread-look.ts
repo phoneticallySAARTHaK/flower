@@ -45,7 +45,8 @@
  * panel, so it can't disturb timings.
  *
  * Settings (URL). public/guide.md lists every one with its range, for people and AI agents; keep it in step.
- *   ?variant=    red (default), white-red or orange; the carnation, lighting and background below start from it
+ *   ?variant=    red (default), white-red, orange, odd-red, picotee, dusty-rose, garden, night-rim or
+ *                night-open; the carnation, lighting and background below start from it
  *   ?look=       mesh (default), stitches or dots
  *   ?form= ?petals= ?open= ?frill= ?teeth= ?cut= ?rings= ?colour= ?calyx= ?seed=   the carnation (settings.ts)
  *   ?sun= ?skylight= ?backlight= ?contrast= ?floor= ?bounce=   lighting, lit looks only (variants/index.ts)
