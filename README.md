@@ -1,13 +1,11 @@
 # flower
 
-Procedural, code-generated flowers in an embroidered-thread style.
+Realistic carnation bouquets made entirely in code.
 
-The plan: rebuild an existing coded Stargazer-lily bouquet as modular TypeScript + three.js, then adapt it to carnations. The flower-specific code (the **species**), the layout, the renderer, the backdrop threads and the motion are kept swappable, so the same setup can be adapted to other flowers.
+The goal is a **Still**: a picture of a coded bouquet, made by simulating light, that passes for a photograph and is beautiful too. The first target is the coral-and-cream carnation bouquet in a white paper cone from our reference photo. The work is charted as a wayfinder map in the [Issues](../../issues?q=label%3Awayfinder%3Amap). See `GLOSSARY.md` for the project's language.
 
-This repo is in the planning stage. The plan is charted as a wayfinder map in the [Issues](../../issues?q=label%3Awayfinder%3Amap). See `GLOSSARY.md` for the project's language.
+- `sandbox/`: the coded bouquet and its experiments. See its README.
 
-- `sandbox/`: throwaway experiments for the prototype tickets. See its README.
+The fast live view (the **Preview**) runs at <https://phoneticallysaarthak.github.io/flower/>. Its [guide](https://phoneticallysaarthak.github.io/flower/guide.md) explains every setting, URL parameter and control, for people and for AI agents.
 
-The coded carnation is live at <https://phoneticallysaarthak.github.io/flower/>. Its [guide](https://phoneticallysaarthak.github.io/flower/guide.md) explains every setting, URL parameter and control, for people and for AI agents.
-
-The bouquet being rebuilt is a visual and technical reference only. None of its code is used here, and everything in this repo is written from scratch.
+The project began as an embroidered-thread look taken from an existing coded lily bouquet. That look is retired. The bouquet was only ever a visual and technical reference: none of its code is used here, and everything in this repo is written from scratch.

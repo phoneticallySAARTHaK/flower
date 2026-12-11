@@ -1,6 +1,6 @@
 # flower
 
-Procedural, code-generated flowers in an embroidered-thread style. Right now this repo is in the planning stage: the work is charted as a wayfinder map on GitHub Issues (label `wayfinder:map`).
+Realistic carnation bouquets made entirely in code, pictured as path-traced Stills that should pass for photographs. The embroidered-thread look this repo started with is retired. The work is charted as a wayfinder map on GitHub Issues (label `wayfinder:map`); the open map is the one to follow.
 
 ## Agent skills
 
