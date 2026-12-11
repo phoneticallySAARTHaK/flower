@@ -25,6 +25,19 @@ pnpm occlusion-stats ["colour=4"]       # how buried the Solid mesh's vertices c
 python3 scripts/compare-colours.py <render> <box> <photo> <box> [red|white]  # a render's flower colours against a photo's, by brightness
 ```
 
+## Blind test kit
+
+`scripts/blind-test.py` runs the **Blind test** from the map: pairs of crops, one from a Still and one from a real carnation photo, shuffled, judged by the human and pre-checked by an AI-vision agent. Python 3 with Pillow; run it from `sandbox/`. Until real Stills exist, use a Preview screenshot as the Still.
+
+1. **Get a Still-sized picture.** With `pnpm dev` running (it may pick another port: set `BASE_URL=http://localhost:<port>/`): `VIEWPORT=1400x1740 SELECTOR=canvas pnpm shoot oddred="variant=odd-red&clean&still&aspect=3:4&height=1720&dpr=1"` writes `shots/oddred.png` at 1290x1720, the Still's shape.
+2. **Cut the pairs.** `python3 scripts/blind-test.py cut --spec scripts/blind-test-spec.odd-red.json --still shots/oddred.png --photo ../reference/local/carnations/odd-red.jpg --out shots/blind/<run> --seed 30`. The spec file lists the crop boxes (whole frame, bouquet, heart, rim, Cone, asters, stems, yellow and white blooms, bud). Each pair has a box on the Still and a box on the photo, picked to show the same thing at the same scale; both come out the same size, saved the same way (no upscaling, same JPEG settings), so neither side gives itself away by size or file type. The seed decides pair order and which side the real photo is on; leave `--seed` off for a random one (it is always recorded). It warns when a crop's sharpness differs by more than 2x, since that alone could give the Still away.
+3. **The human's run.** Open `shots/blind/<run>/judge.html` in a browser (a local file, never deployed). Click the side you think is the real photo, or press the left or right arrow key. After the last pair it asks whether the Still is beautiful, then prints the score and the pass rule: 6 or fewer right out of 10 passes (for other counts, at most 60% right), and the Still must also be beautiful. "Download picks.json" saves the picks.
+4. **The agent's run.** Look at each `shots/blind/<run>/pairs/pNN.png` (both crops with LEFT and RIGHT captions) and nothing in `key/`. Write the guesses, before opening the key, as `{"picks": {"p01": "left", "p02": "right", ...}, "notes": "..."}` in a file, then score it: `python3 scripts/blind-test.py score --run shots/blind/<run> --picks <file>`. The same `score` command also scores the human's `picks.json`.
+
+The answer key is `shots/blind/<run>/key/key.json` (seed, which side was real, and the boxes), kept apart from `pairs/`. The page itself holds only hashed answers. To add a Variant or a new framing, copy the spec file and change the boxes; a pair's two boxes must have the same shape.
+
+Everything here goes under `shots/`, which is gitignored: **crops of the reference photos must never be committed.** Only the scripts and the spec (numbers only) are in git. The page is not in the Vite build, so it is not deployed.
+
 Results saved before the looks were split into modules use the old labels: A = Dots, B = 1 px points (dropped), C = Stitches, D = Solid mesh.
 
 ## Page settings (query string)
