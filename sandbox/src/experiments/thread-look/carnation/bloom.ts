@@ -166,6 +166,10 @@ function heartSurface(calyx: CalyxSpec, pattern: number, opening: number, seed: 
     light(s) {
       return 0.5 + 0.5 * s;
     },
+    material() {
+      // Folded petal tissue like the outer blade's mid-blade: matte-shiny, glowing only a little.
+      return { roughness: 0.62, thin: 0.35, sheen: 0.35, clearcoat: 0.1 };
+    },
     size: height + rBase,
     fuzz: 0,
     closed: true,
@@ -262,7 +266,8 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
     );
   }
 
-  surfaces.push(heartSurface(calyx, settings.pattern, o, settings.seed * 12.9, place));
+  // The knot is a double's heart; an open single's centre stays open (night.jpeg), calyx mouth and all.
+  if (n >= 20) surfaces.push(heartSurface(calyx, settings.pattern, o, settings.seed * 12.9, place));
   surfaces.push(calyxSurface(calyx, place));
   for (let k = 0; k < 4; k++) surfaces.push(epicalyxSurface(calyx, k, place));
   // A single stem runs long enough to leave the frame at the default zoom: a cut stem ending in mid-air

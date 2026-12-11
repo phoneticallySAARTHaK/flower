@@ -74,6 +74,10 @@ export function coneSurface(c: ConeSpec): Surface {
       const phi = Math.PI * v + c.phase;
       return Math.max(0.3, 0.6 + 0.35 * s - 0.14 * Math.max(0, Math.sin(5 * phi + c.phase)));
     },
+    material() {
+      // Paper: rougher and matter than any petal, no clearcoat, no through-glow.
+      return { roughness: 0.82, thin: 0, sheen: 0.06, clearcoat: 0 };
+    },
     size: len,
     fuzz: 0,
     closed: true,

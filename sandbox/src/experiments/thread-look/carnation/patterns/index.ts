@@ -5,7 +5,10 @@
  */
 import { smooth, type V3 } from '../../math';
 import type { Pattern } from './pattern';
+import { apricot } from './apricot';
 import { coral } from './coral';
+import { dusty } from './dusty';
+import { nightPink } from './night-pink';
 import { orange } from './orange';
 import { picotee } from './picotee';
 import { pink } from './pink';
@@ -17,7 +20,7 @@ import { yellow } from './yellow';
 
 export type { Pattern } from './pattern';
 
-export const PETAL_PATTERNS: Pattern[] = [red, pink, picotee, whiteRim, redBase, orange, coral, white, yellow];
+export const PETAL_PATTERNS: Pattern[] = [red, pink, picotee, whiteRim, redBase, orange, coral, white, yellow, dusty, apricot, nightPink];
 
 /**
  * A petal's printed colour.

@@ -93,6 +93,10 @@ function headSurface(spec: AsterSpec): Surface {
     light(s) {
       return 0.72 + 0.28 * s;
     },
+    material(s) {
+      // The golden disc is thick; the separated ray florets at the rim are thin tissue.
+      return { roughness: 0.58, thin: smooth(0.45, 1, s) * 0.7, sheen: 0.3, clearcoat: 0.08 };
+    },
     size: R * 2,
     fuzz: 0.35,
     closed: true,
@@ -132,6 +136,9 @@ function stemSurface(spec: AsterSpec): Surface {
     },
     light(s) {
       return 0.55 + 0.3 * s;
+    },
+    material() {
+      return { roughness: 0.52, thin: 0, sheen: 0.15, clearcoat: 0.14 };
     },
     size: len,
     fuzz: 0.2,

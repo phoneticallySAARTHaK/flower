@@ -187,6 +187,19 @@ export function petalSurface(p: PetalSpec, place: Place): Surface {
       // Shadow: each petal sits under the ones around it, so it darkens toward its base; inner petals sit deeper.
       return (0.1 + 0.9 * smooth(0, 0.95, s) ** 1.3) * (0.7 + 0.3 * p.t);
     },
+    material(s, v) {
+      // Per-vertex variation (research round 2, E1): the claw and the midrib stay rough and matte,
+      // the moist outer blade turns a little glossier, and the thinnest rim tissue lets the most
+      // light through (thin drives the SSS attenuation/scale in the mesh look). Inner petals are
+      // folded twice over at the heart, so they glow less than the exposed outer blade.
+      const thin = smooth(0.55, 1, s) * (0.45 + 0.55 * p.t);
+      return {
+        roughness: 0.7 - 0.18 * smooth(0, 1, s) + 0.03 * (1 - Math.abs(v)) ** 2,
+        thin,
+        sheen: 0.25 + 0.3 * thin,
+        clearcoat: 0.08 + 0.08 * thin,
+      };
+    },
     size: p.blade,
     fuzz: 1,
     closed: false,

@@ -59,6 +59,10 @@ export function calyxSurface(c: CalyxSpec, place: Place): Surface {
     light(s) {
       return 0.75 + 0.25 * smooth(0, 0.8, s);
     },
+    material() {
+      // Waxy green tube: smoother and more clearcoat than a petal, and thick enough not to glow.
+      return { roughness: 0.48, thin: 0, sheen: 0.2, clearcoat: 0.22 };
+    },
     size: 0.6 * c.length,
     fuzz: 0,
     closed: true,
@@ -91,6 +95,9 @@ export function epicalyxSurface(c: CalyxSpec, k: number, place: Place): Surface 
     },
     light() {
       return 0.8;
+    },
+    material() {
+      return { roughness: 0.55, thin: 0.15, sheen: 0.2, clearcoat: 0.08 };
     },
     size: length,
     fuzz: 0,
@@ -155,6 +162,10 @@ export function leafSurface(
     light(s) {
       return 0.7 + 0.3 * s;
     },
+    material(s) {
+      // A thin blade: some through-light, matte on top, waxy toward the clasping base.
+      return { roughness: 0.58 - 0.08 * (1 - s), thin: 0.3, sheen: 0.18, clearcoat: 0.1 };
+    },
     size: length,
     fuzz: 0,
     closed: false,
@@ -183,6 +194,10 @@ export function stemSurface(c: CalyxSpec, radius: number, length: number, place:
     },
     light() {
       return 0.85;
+    },
+    material() {
+      // Waxy stem, like the calyx it runs into.
+      return { roughness: 0.5, thin: 0, sheen: 0.15, clearcoat: 0.18 };
     },
     size: 0.5,
     fuzz: 0,

@@ -41,6 +41,14 @@ export const ASTER_CENTER = hex('#EDC24A'); // the golden disc at an aster head'
 export const ASTER_CENTER_DARK = hex('#B98A2E'); // its darker golden speckling
 export const ASTER_STEM = hex('#71835C'); // aster stems: grey-green
 export const ASTER_STEM_LIGHT = hex('#9DB07C'); // aster stems lit along their length
+export const DUSTY = hex('#AE7D68'); // the solid dusty-rose cultivar in white-pink.jpg: muted copper-rose, greyed (the first #B06A52 rendered terracotta under the warm lamp)
+export const DUSTY_BACK = hex('#9A6E5C'); // its slightly deeper underside
+export const DUSTY_DEEP = hex('#7E5648'); // its brown-rose heart (photo mid #8D4234 under indoor shade)
+export const DUSTY_PALE = hex('#BE9784'); // its pale grey-rose rim (photo rim #9A6258 under the same light)
+export const NIGHT_PINK = hex('#D84A63'); // night.jpeg's open blooms: saturated pink-red mid-blade under flash
+export const NIGHT_PINK_DEEP = hex('#B43A4C'); // deepening toward the claw (photo sample at the petal base)
+export const NIGHT_PINK_PALE = hex('#F3C6C4'); // the pale claw streak running up the blade centre
+export const NIGHT_PINK_BACK = hex('#A82E42'); // the underside: deeper and more saturated than the lit face
 
 export const CALYX_DARK = hex('#5C754D');
 export const CALYX_LIGHT = hex('#B2C36E');

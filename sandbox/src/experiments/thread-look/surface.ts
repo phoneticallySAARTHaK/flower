@@ -8,6 +8,22 @@
  */
 import { cross, normalize, sub, type V3 } from './math';
 
+/**
+ * How a surface's material varies across it, for the Solid mesh look (research round 2, E1):
+ * one constant for the whole flower reads "airbrushed", so roughness, sheen, clearcoat and the
+ * subsurface-scattering strength are carried per vertex instead. All values 0–1.
+ */
+export interface SurfaceMaterial {
+  /** Surface roughness: moist rims a little glossier (low), claw and veins rougher (high). */
+  roughness: number;
+  /** Tissue thinness: 0 thick/opaque (paper, calyx) → 1 thinnest petal rim, where light glows through most. */
+  thin: number;
+  /** Velvet sheen amount, strongest at grazing angles on the outer blade. */
+  sheen: number;
+  /** Faint clearcoat: the waxy moisture film, stronger on green waxy parts than on petals. */
+  clearcoat: number;
+}
+
 export interface Surface {
   /** World position at (s, v). */
   point(s: number, v: number, out: V3): V3;
@@ -18,6 +34,11 @@ export interface Surface {
   color(s: number, v: number, back: boolean, out: V3): V3;
   /** How much light reaches (s, v), 0–1: lower in crevices deep in the bloom. */
   light(s: number, v: number): number;
+  /**
+   * Optional per-point material variation for the Solid mesh look. Omitted surfaces get the
+   * mesh look's generic matte defaults (no translucency glow).
+   */
+  material?(s: number, v: number): SurfaceMaterial;
   /** A typical length in world units, for stitch and fuzz lengths. */
   size: number;
   /** Fuzz on the edges, relative to a petal's (1). 0 means no fuzz. */

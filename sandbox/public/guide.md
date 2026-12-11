@@ -75,8 +75,13 @@ Changing a carnation or lighting setting rebuilds the flower. That takes from un
 | `orange` | Orange | A soft apricot-pink carnation with pale, dusty-pink rims and a warm orange heart, in diffused indoor light against a cream wall. Two blooms, like the photo it follows | **form 0 (Standard)**, **62 petals**, **colour 5**, **opening 0.78**, **frill 0.72**, **30 teeth**, **cut 0.016**, **seed 2**, **blooms 2**, **calyx 1.9**. Light: **sun 3.2**, **skylight 3.3**, **backlight 2.2**, **contrast 1.32**, **floor 0.5**, **bounce 0.95**. Background **`e7dbcb` → `d8c6b0`** (a soft cream wall, warm shadow beneath) |
 
 | `odd-red` | Coral (odd-red) | The odd-red.jpg bouquets replicated: a coral pompom and a cream-white bloom in a white paper cone with purple aster fillers in front, a second cone with yellow and white blooms behind, all in warm indoor light against a dark warm surround | **colour 6**, **74 petals**, **opening 0.56**, **frill 1.18**, **18 teeth**, **cut 0.016**, **seed 7**, **blooms 4**. Light: **sun 2.2**, **skylight 3.6**, **backlight 1.8**, **contrast 1**, **floor 0.45**, **bounce 0.9**. Background **`33291f` → `171310`** (dark warm room) |
+| `picotee` | Picotee | The pale picotee blooms in white-pink.jpg: rose-white fans with a continuous dark-magenta rim line and magenta veining crowding an open heart — flatter and more open than the pompoms, calyx showing — in diffused window light. Two blooms | **colour 2**, **48 petals**, **opening 0.82**, **frill 0.55**, **26 teeth**, **cut 0.02**, **seed 5**, **blooms 2**, **calyx 3**. Light: **sun 3**, **skylight 3.6**, **backlight 1.3**, **contrast 1**, **floor 0.5**, **bounce 0.6**. Background **`e3ded2` → `c0b9a9`** (pale wall behind vases) |
+| `dusty-rose` | Dusty rose | The solid cultivar sharing white-pink.jpg with the picotees: muted copper-rose doubles, soft and matte, in the same diffused window light. Two blooms | **colour 9**, **66 petals**, **opening 0.66**, **frill 0.9**, **18 teeth**, **cut 0.016**, **seed 11**, **blooms 2**, **calyx 2.2**. Light: **sun 2.8**, **skylight 3.8**, **backlight 1.4**, **contrast 1**, **floor 0.5**, **bounce 0.7**. Background **`d9d2c4` → `b7ae9e`** (pale wall behind vases) |
+| `garden` | Apricot (garden) | The apricot-orange doubles in orange.jpg's garden planter: the densest fine scalloping in the reference set, a shallow orange gradient with no pink zones, in flat overcast light. Three blooms | **colour 10**, **80 petals**, **opening 0.58**, **frill 1.3**, **38 teeth**, **cut 0.01**, **seed 17**, **blooms 3**, **calyx 2**. Light: **sun 1.4**, **skylight 4.5**, **backlight 0.7**, **contrast 0.75**, **floor 0.55**, **bounce 0.45**. Background **`b4beb2` → `56634c`** (overcast sky over planter foliage) |
+| `night-rim` | Red rim, night | The red-and-white bicolour in white-night.jpg (the filename lies about the content): saturated red doubles whose edges feather to a white rim, under one soft key in the dark. Two blooms | **colour 3**, **64 petals**, **opening 0.6**, **36 teeth**, **cut 0.012**, **seed 13**, **blooms 2**, **calyx 2.8**. Light: **sun 2.6**, **skylight 1.1**, **backlight 1.5**, **contrast 1.25**, **floor 0.32**, **bounce 0.65**. Background **`0d1b1a` → `04070a`** (near-black with a breath of teal) |
+| `night-open` | Night, open | The open single blooms in night.jpeg: smooth strap petals with deep pointed serrations, an open centre (no heart knot), and a long pale calyx fully on show, flash-lit against black. One bloom, standing in profile | **colour 11**, **16 petals**, **opening 0.95**, **frill 0.3**, **7 teeth**, **cut 0.09**, **seed 19**, **calyx 4**. Light: **sun 4.2**, **skylight 0.7**, **backlight 0.8**, **contrast 0.9**, **floor 0.25**, **bounce 0.3**. Background **`0a0a0c` → `030304`** (night behind the flash) |
 
-There are only these four variants. To get another colour, use `colour=` (see below).
+There are nine variants. To get another colour on any of them, use `colour=` (see below).
 
 ## Looks
 
@@ -96,7 +101,7 @@ Bare names (`still`, `clean`, `webgl`, …) are switches: present means on, what
 
 ### Carnation (panel folder "Carnation")
 
-Defaults shown are the Red variant's; `white-red` and `orange` change some (see Variants). Sizes are in scene units, where 1 unit is about 4 cm: a standard bloom is about 2 units (8 cm) across.
+Defaults shown are the Red variant's; the other variants change some (see Variants). Sizes are in scene units, where 1 unit is about 4 cm: a standard bloom is about 2 units (8 cm) across.
 
 | Parameter | Panel name | Default | Range | Effect |
 | --- | --- | --- | --- | --- |
@@ -107,9 +112,9 @@ Defaults shown are the Red variant's; `white-red` and `orange` change some (see 
 | `teeth` | Teeth | `20` | 3 – 60, whole number | Teeth across the edge of the biggest petals; smaller petals get fewer. |
 | `cut` | Tooth depth | `0.022` | 0 – 0.2 | How deep the notches between teeth go, as a share of the petal's length. |
 | `rings` | Arrangement | `0` | `0` Golden spiral, `1` Rings of five | How the petals are placed around the centre: one spiral, or rings of five. |
-| `colour` | Colour | `0` | `0` – `8` | The colour pattern; see the table below. |
+| `colour` | Colour | `0` | `0` – `11` | The colour pattern; see the table below. |
 | `calyx` | Calyx length | `2.6` | 1.5 – 4 | The green tube under the petals: its length over its width. |
-| `blooms` | Blooms | `1` (Orange: `2`; Coral: `4`) | 1 – 5, whole number | How many blooms stand together, their stems meeting below the picture. Each bloom varies a little in seed, opening and size; in the Solid mesh look the ones behind are drawn a little coarser to keep a bunch fast. With `colour=6`, 2–5 blooms instead form the odd-red paper cones: a coral bloom and a white one in front (with purple aster fillers), then yellow and white blooms in a second cone behind. Frame a bunch around its middle (its centre is near `0,0.6`), not the single bloom's `0,0.8`. |
+| `blooms` | Blooms | `1` (Orange, Picotee, Dusty rose, Red rim night: `2`; Apricot garden: `3`; Coral: `4`) | 1 – 5, whole number | How many blooms stand together, their stems meeting below the picture. Each bloom varies a little in seed, opening and size; in the Solid mesh look the ones behind are drawn a little coarser to keep a bunch fast. With `colour=6`, 2–5 blooms instead form the odd-red paper cones: a coral bloom and a white one in front (with purple aster fillers), then yellow and white blooms in a second cone behind. Frame a bunch around its middle (its centre is near `0,0.6`), not the single bloom's `0,0.8`. |
 | `seed` | Seed | `1` | 1 – 100, whole number | Same kind of flower, different small irregularities. |
 
 Colour patterns (`colour=`):
@@ -118,13 +123,16 @@ Colour patterns (`colour=`):
 | --- | --- | --- |
 | `0` | Red | Solid scarlet red, paler at the very foot of each petal |
 | `1` | Pink | Solid soft pink |
-| `2` | Picotee (dark edge) | White to faint blush, with a thin purple edge that feathers inward in streaks |
-| `3` | White rim | Red upper face with a thin white toothed rim; the underside is white |
+| `2` | Picotee (dark edge) | Pale rose-white with a continuous dark-magenta rim line that feathers inward in streaks, and magenta veining crowding the heart (the `picotee` variant's pattern) |
+| `3` | White rim | Saturated red, deepest crimson at the heart, with a white rim band feathering inward from the edge; the underside is the same red-and-white (the `night-rim` variant's pattern) |
 | `4` | Red base | White, with crimson running out from the heart along the veins; the edge stays white (the `white-red` variant's pattern) |
 | `5` | Orange | Apricot-pink, washing out to cream toward the rim, with a warm orange heart; the outer petals wear a dusty-pink rim (the `orange` variant's pattern) |
 | `6` | Coral (odd-red) | Coral-red, deeper at the heart and paler toward a feathered rim, with faint darker veins (the `odd-red` variant's pattern) |
 | `7` | Cream white | Warm cream-white, brightest toward the rim (the white blooms in the odd-red cones) |
 | `8` | Yellow | Saturated lemon-yellow, deeper gold at the heart (the background cone's yellow bloom) |
+| `9` | Dusty rose | Solid muted copper-rose, brown-rose at the heart paling to a greyed rim (the `dusty-rose` variant's pattern) |
+| `10` | Apricot (garden) | Shallow apricot-orange gradient — deeper orange heart, warm pale rim, no pink zones, faint darker veins (the `garden` variant's pattern) |
+| `11` | Night pink | Saturated pink-red deepening toward the claw, with a pale streak up the centre of each blade (the `night-open` variant's pattern) |
 
 Every pattern also has fine darker veins along each petal.
 
@@ -212,6 +220,11 @@ Each link opens the page as described. Combine parameters with `&`.
 | The odd-red bouquets in their paper cones | <https://phoneticallysaarthak.github.io/flower/?variant=odd-red> |
 | The foreground cone only (coral, white and asters) | <https://phoneticallysaarthak.github.io/flower/?variant=odd-red&blooms=2> |
 | The coral bloom on its own, close (odd-red) | <https://phoneticallysaarthak.github.io/flower/?variant=odd-red&blooms=1&zoom=2.2&tilt=28&turn=8&at=0,0.55> |
+| The picotee pair | <https://phoneticallysaarthak.github.io/flower/?variant=picotee> |
+| The dusty-rose pair | <https://phoneticallysaarthak.github.io/flower/?variant=dusty-rose> |
+| The apricot garden trio | <https://phoneticallysaarthak.github.io/flower/?variant=garden> |
+| Red with a white rim, at night | <https://phoneticallysaarthak.github.io/flower/?variant=night-rim> |
+| The open night single, side-on | <https://phoneticallysaarthak.github.io/flower/?variant=night-open&turn=65&zoom=1.6&at=0,0.55> |
 | Looking down into the bloom | <https://phoneticallysaarthak.github.io/flower/?tilt=55&zoom=1.6&at=0,0.8> |
 | Close-up of the bloom | <https://phoneticallysaarthak.github.io/flower/?zoom=2.5&at=0,0.8> |
 | From the side | <https://phoneticallysaarthak.github.io/flower/?turn=90> |
@@ -228,7 +241,7 @@ Each link opens the page as described. Combine parameters with `&`.
 
 ## Answering common questions
 
-- **"Can I make it blue / yellow / purple?"** Only the six patterns under `colour=` exist; there is no free colour picker for the petals. The background (`bg=`) can be any colour.
+- **"Can I make it blue / yellow / purple?"** Only the twelve patterns under `colour=` (`0`–`11`) exist; there is no free colour picker for the petals. The background (`bg=`) can be any colour.
 - **"Can I show more than one flower?"** Yes: `blooms=2` to `blooms=5` (see `blooms` above). The blooms differ a little from one another and their stems meet below the picture, like a small bunch.
 - **"Can I download the model or a video?"** No. Take a screenshot (add `clean&still` first), or share the link.
 - **"Why is it slow or black on my device?"** It needs a browser with WebGPU or WebGL2. Building the flower takes a few seconds on slower devices. `dpr=1` makes each frame cheaper. For Stitches and Dots, a lower `n` or `m` helps too.
