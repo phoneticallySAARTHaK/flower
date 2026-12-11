@@ -6,7 +6,10 @@
 import { seededRandom } from '../../../experiment';
 import type { Surface } from '../surface';
 import { smooth, type V3 } from '../math';
+import { oddRedAsters } from './aster';
+import { coneSurface } from './cone';
 import { petalColor } from './colour';
+import { PAPER_INSIDE, PAPER_WHITE } from './patterns/palette';
 import { calyxSurface, epicalyxSurface, leafSurface, stemSurface, type CalyxSpec } from './calyx';
 import { petalSurface } from './petal';
 import { type Placement, placer } from './place';
@@ -26,10 +29,15 @@ interface BloomOpts {
   stemLength?: number;
   /** How much the stem bows sideways (1 = a single stem's gentle curve; a bouquet's stems bow less so they meet). */
   bowScale?: number;
+  /** Whether the stem carries its two leaves (false inside a paper cone, where they would poke through). */
+  leaves?: boolean;
 }
 
 /** Where a bouquet's stems meet, below the frame: every bloom's axis points away from here, so they converge. */
 const ROOT: [number, number, number] = [0, -3.3, -1.3];
+/** The odd-red cones' gathering points, just behind and below each mouth: the blooms face the viewer and up, as in the photo. */
+const ROOT_FG: [number, number, number] = [0.1, -0.9, -1.6];
+const ROOT_BG: [number, number, number] = [-0.4, 0.2, -2.8];
 const hash01 = (n: number): number => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
@@ -43,16 +51,27 @@ export function carnationSurfaces(settings: CarnationSettings): Surface[] {
   // back-left, then fuller members behind. Each bloom keeps the variant's colour and form (unless the slot
   // says otherwise) but turns, opens and sizes a little differently, and is drawn coarser the further back
   // it sits, so three blooms cost about as much as one and a half.
-  const table: { c: [number, number, number]; scale: number; dOpen: number; petals: number; frill: number; grid: number; form?: number }[] = [
+  const table: { c: [number, number, number]; scale: number; dOpen: number; petals: number; frill: number; grid: number; form?: number; pattern?: number }[] = [
     { c: [0.62, 0.32, 0.4], scale: 1, dOpen: 0, petals: 1, frill: 1, grid: 1 },
     { c: [-0.78, 0.92, -0.3], scale: 0.87, dOpen: -0.1, petals: 0.9, frill: 1.1, grid: 0.65 },
     { c: [0.1, 1.45, -0.8], scale: 0.82, dOpen: -0.24, petals: 1, frill: 0.9, grid: 0.4, form: 1 },
     { c: [-1.15, 0.45, -0.85], scale: 0.8, dOpen: -0.12, petals: 0.9, frill: 1.05, grid: 0.5 },
     { c: [1.05, 1.15, -0.75], scale: 0.72, dOpen: -0.3, petals: 1, frill: 0.95, grid: 0.4, form: 1 },
   ];
+  // The odd-red bouquet (odd-red.jpg), replicated: coral hero front-right, the white bloom below-left
+  // of it, then the second bouquet's yellow and white blooms behind at the top. Each slot carries its
+  // own pattern (6 coral, 7 cream white, 8 yellow); the paper cones are added after the loop.
+  const coralTable: typeof table = [
+    { c: [0.55, 0.5, 0.42], scale: 1.02, dOpen: 0, petals: 1, frill: 1, grid: 1, pattern: 6 },
+    { c: [-0.05, -0.38, -0.52], scale: 0.8, dOpen: -0.05, petals: 0.95, frill: 1, grid: 0.7, pattern: 7 },
+    { c: [-0.95, 1.15, -0.75], scale: 0.88, dOpen: -0.12, petals: 0.9, frill: 1.05, grid: 0.42, pattern: 8 },
+    { c: [0.12, 1.28, -0.95], scale: 0.75, dOpen: -0.18, petals: 0.9, frill: 1.05, grid: 0.38, pattern: 7 },
+    { c: [-1.25, 0.45, -0.7], scale: 0.7, dOpen: -0.2, petals: 1, frill: 1.05, grid: 0.45, pattern: 8 },
+  ];
+  const slots = settings.pattern === 6 ? coralTable : table;
   const surfaces: Surface[] = [];
   for (let i = 0; i < count; i++) {
-    const slot = table[i];
+    const slot = slots[i];
     const seed = settings.seed + i * 37;
     const formIndex = slot.form ?? settings.form;
     const form = FORMS[formIndex] ?? FORMS[0];
@@ -65,15 +84,24 @@ export function carnationSurfaces(settings: CarnationSettings): Surface[] {
       frill: settings.frill * slot.frill,
       teeth: Math.max(4, Math.round(settings.teeth * (0.85 + 0.3 * hash01(seed * 3.1)))),
       cut: settings.cut * (0.85 + 0.3 * hash01(seed * 5.7)),
+      pattern: slot.pattern ?? settings.pattern,
     };
     // Axis away from the root point (placer maps the axis to (cos tilt·sin turn, sin tilt, cos tilt·cos turn)),
-    // so this bloom's stem runs back down to where the others meet.
-    const d = [slot.c[0] - ROOT[0], slot.c[1] - ROOT[1], slot.c[2] - ROOT[2]];
+    // so this bloom's stem runs back down to where the others meet. The coral cone slots gather at their
+    // cone mouths instead, which turns their faces toward the viewer.
+    const root = settings.pattern === 6 ? (i < 2 ? ROOT_FG : ROOT_BG) : ROOT;
+    const d = [slot.c[0] - root[0], slot.c[1] - root[1], slot.c[2] - root[2]];
     const dist = Math.hypot(d[0], d[1], d[2]);
     const tilt = Math.asin(Math.min(1, Math.max(-1, d[1] / dist))) + (hash01(seed * 7.3) - 0.5) * 0.08;
     const turn = Math.atan2(d[0], d[2]) + (hash01(seed * 9.7) - 0.5) * 0.08;
     const calyxLen = s.calyx * 2 * form.calyxRadius;
-    const stemLength = Math.max(0.6, (dist + 1.5) / slot.scale - 1.02 * calyxLen);
+    // In the odd-red cones the stems end inside the paper, gathered toward its point; a stem that ran on
+    // to the shared root would poke out below the cone in mid-air. So the coral slots get short stems
+    // that stop inside the mouth, hidden by the cone's front wall.
+    const stemLength =
+      settings.pattern === 6
+        ? (i < 2 ? 1.05 : 0.85) / slot.scale
+        : Math.max(0.6, (dist + 1.5) / slot.scale - 1.02 * calyxLen);
     const placement: Placement = {
       x: slot.c[0],
       y: slot.c[1],
@@ -83,7 +111,30 @@ export function carnationSurfaces(settings: CarnationSettings): Surface[] {
       spin: hash01(seed * 11.3) * Math.PI * 2,
       scale: slot.scale,
     };
-    surfaces.push(...bloomSurfaces(s, placement, seededRandom(seed * 101), { gridScale: slot.grid, stemLength, bowScale: 0.3 }));
+    surfaces.push(
+      ...bloomSurfaces(s, placement, seededRandom(seed * 101), {
+        gridScale: slot.grid,
+        stemLength,
+        bowScale: 0.3,
+        // Inside a paper cone there is no room for a stem's leaves to spread without poking through the paper.
+        leaves: settings.pattern !== 6,
+      }),
+    );
+  }
+  if (settings.pattern === 6) {
+    // The paper cones the odd-red bouquets are wrapped in: the foreground cone gathers the coral and
+    // white blooms' stems to a point below-right; the background cone (from the third bloom) sits
+    // behind it at the top, its dark mouth showing above the yellow bloom.
+    // Axes aimed down-right and toward the viewer, as the held cones are in the photo: the camera then
+    // sees the white front wall as a wrapping triangle and the dark mouth crescent behind the blooms.
+    // Mouths sit behind the blooms and open toward the viewer (dark interior behind the flowers, as in
+    // the photo); the axes run down-right away from the camera to their points, out of the frame's corner.
+    surfaces.push(coneSurface({ mouth: [0.0, -0.2, -0.68], apex: [1.7, -2.3, -1.15], radius: 1.3, phase: 2.4, outside: PAPER_WHITE, inside: PAPER_INSIDE }));
+    if (count >= 3) {
+      surfaces.push(coneSurface({ mouth: [-0.55, 1.5, -1.15], apex: [0.45, -1.0, -2.3], radius: 1.35, phase: 0.9, outside: PAPER_WHITE, inside: PAPER_INSIDE }));
+    }
+    // The purple aster fillers rising out of both cones, as in the photo.
+    surfaces.push(...oddRedAsters(count >= 3));
   }
   return surfaces;
 }
@@ -96,7 +147,7 @@ export function carnationSurfaces(settings: CarnationSettings): Surface[] {
  */
 function heartSurface(calyx: CalyxSpec, pattern: number, opening: number, seed: number, place: (x: number, y: number, z: number, out: V3) => V3): Surface {
   const rBase = 0.92 * calyx.radius;
-  const height = calyx.radius * (0.7 + 1.5 * smooth(0.2, 0.7, opening));
+  const height = calyx.radius * (1.0 + 1.9 * smooth(0.2, 0.7, opening));
   const z0 = -0.35 * calyx.radius;
   const fold = (phi: number): number => 1 + 0.16 * Math.sin(5 * phi + seed) + 0.07 * Math.sin(11 * phi + seed * 1.7);
   return {
@@ -108,7 +159,9 @@ function heartSurface(calyx: CalyxSpec, pattern: number, opening: number, seed: 
     },
     color(s, v, back, out) {
       const phi = -Math.PI * v + calyx.spin;
-      return petalColor(pattern, 0.12 + 0.35 * s, 0.6, Math.sin(phi + seed), back, 0, seed * 4.43, out);
+      // Mid-blade colour, not the deep throat: through the gaps in the knot the photo shows coral
+      // petal faces, not a dark hole, so the dome must not render as the pattern's heart colour.
+      return petalColor(pattern, 0.55 + 0.25 * s, 0.6, Math.sin(phi + seed), back, 0, seed * 4.43, out);
     },
     light(s) {
       return 0.5 + 0.5 * s;
@@ -219,10 +272,12 @@ function bloomSurfaces(settings: CarnationSettings, placement: Placement, random
   surfaces.push(stemSurface(calyx, 0.38 * calyx.radius, stemLength, place, bowScale));
   // A lone stem's leaves spread sideways (local ±x is screen left/right in the single placement);
   // in a bouquet each bloom is spun anyway, so theirs keep the random roll.
-  const leafAz = opts.stemLength ? random() * Math.PI * 2 : 0.35;
-  surfaces.push(leafSurface(calyx, stemLength, bowScale, 0.14, leafAz, form.diameter * 0.62 * (0.9 + 0.2 * random()), (random() - 0.5) * 0.9, place));
-  surfaces.push(
-    leafSurface(calyx, stemLength, bowScale, 0.36, leafAz + Math.PI * (0.8 + 0.4 * random()), form.diameter * 0.5 * (0.9 + 0.2 * random()), (random() - 0.5) * 0.9, place),
-  );
+  if (opts.leaves ?? true) {
+    const leafAz = opts.stemLength ? random() * Math.PI * 2 : 0.35;
+    surfaces.push(leafSurface(calyx, stemLength, bowScale, 0.14, leafAz, form.diameter * 0.62 * (0.9 + 0.2 * random()), (random() - 0.5) * 0.9, place));
+    surfaces.push(
+      leafSurface(calyx, stemLength, bowScale, 0.36, leafAz + Math.PI * (0.8 + 0.4 * random()), form.diameter * 0.5 * (0.9 + 0.2 * random()), (random() - 0.5) * 0.9, place),
+    );
+  }
   return surfaces;
 }

@@ -11,11 +11,13 @@ import { picotee } from './picotee';
 import { pink } from './pink';
 import { red } from './red';
 import { redBase } from './red-base';
+import { white } from './white';
 import { whiteRim } from './white-rim';
+import { yellow } from './yellow';
 
 export type { Pattern } from './pattern';
 
-export const PETAL_PATTERNS: Pattern[] = [red, pink, picotee, whiteRim, redBase, orange, coral];
+export const PETAL_PATTERNS: Pattern[] = [red, pink, picotee, whiteRim, redBase, orange, coral, white, yellow];
 
 /**
  * A petal's printed colour.

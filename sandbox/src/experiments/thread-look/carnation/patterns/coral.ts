@@ -17,13 +17,13 @@ export const coral: Pattern = {
     mix3(BASE, back ? CORAL_BACK : CORAL, footOf(s), out);
     // The throat is deep coral, only just inside the calyx.
     const heart = smooth(0.62, 0.1, s) * (0.7 + 0.3 * st);
-    mix3(out, CORAL_DEEP, heart * (back ? 0.25 : 0.7), out);
+    mix3(out, CORAL_DEEP, heart * (back ? 0.2 : 0.55), out);
     // Faint darker veins running out from the claw, broken along their length and gone before the rim.
     const broken = 0.55 + 0.45 * Math.sin(s * 11 + seed * 2.1 + v * 3);
     const veins = st ** 3 * broken * smooth(0.12, 0.45, s) * smooth(1, 0.72, s);
     mix3(out, CORAL_DEEP, veins * (back ? 0.1 : 0.22), out);
     // The pale rim feathers in over the outer part of the blade, most of all on the outer petals.
-    mix3(out, CORAL_PALE, (0.08 + 0.3 * outer) * smooth(0.55, 1, s) * (back ? 0.35 : 1), out);
+    mix3(out, CORAL_PALE, (0.15 + 0.35 * outer) * smooth(0.5, 1, s) * (back ? 0.35 : 1), out);
     const band = 0.04 + 0.03 * st;
     mix3(out, CORAL_PALE, smooth(band + 0.08, band * 0.4, rim) * (back ? 0.25 : 0.35 + 0.2 * outer), out);
     // Low-frequency blotch, so the colour is never one flat wash.
