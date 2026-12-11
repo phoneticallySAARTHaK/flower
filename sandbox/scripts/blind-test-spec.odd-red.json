@@ -1,0 +1,18 @@
+{
+  "about": "Crop boxes for the Odd-red Blind test: each pair cuts one box from a Still (or Preview screenshot) and one from the real photo, framing the same thing at the same scale. Boxes are [x0, y0, x1, y1] in pixels of a 1290x1720 frame and are scaled to each image's real size. The two boxes of a pair must have the same shape (the kit checks). They differ in size on purpose: the Preview's bloom is bigger in the frame than the photo's, so each side is boxed to show the same thing at the same scale.",
+  "frame": [1290, 1720],
+  "pairs": [
+    { "name": "whole",      "kind": "whole frame",            "still": [0, 0, 1290, 1720],     "photo": [0, 0, 1290, 1720] },
+    { "name": "bouquet",    "kind": "close-up: bouquet",      "still": [150, 250, 1250, 1450], "photo": [230, 470, 1230, 1560] },
+    { "name": "heart",      "kind": "close-up: heart",        "still": [580, 430, 1080, 930],  "photo": [590, 730, 915, 1055] },
+    { "name": "rim",        "kind": "close-up: rim",          "still": [820, 700, 1140, 1020], "photo": [760, 820, 980, 1040] },
+    { "name": "cone",       "kind": "close-up: Cone",         "still": [650, 950, 1070, 1370], "photo": [760, 1190, 1100, 1530] },
+    { "name": "asters",     "kind": "close-up: asters",       "still": [980, 300, 1240, 640],  "photo": [990, 370, 1290, 762] },
+    { "name": "aster-one",  "kind": "close-up: one aster",    "still": [1000, 300, 1170, 470], "photo": [870, 550, 1050, 730] },
+    { "name": "aster-left", "kind": "close-up: asters",       "still": [330, 700, 530, 980],   "photo": [270, 880, 490, 1188] },
+    { "name": "stem",       "kind": "close-up: stems",        "still": [350, 800, 550, 1000],  "photo": [1000, 760, 1200, 960] },
+    { "name": "yellow",     "kind": "close-up: yellow bloom", "still": [190, 300, 570, 680],   "photo": [300, 510, 550, 760] },
+    { "name": "white",      "kind": "close-up: white bloom",  "still": [400, 700, 760, 1060],  "photo": [460, 1000, 800, 1340] },
+    { "name": "bud",        "kind": "close-up: bud",          "still": [1040, 290, 1200, 450], "photo": [1090, 860, 1210, 980] }
+  ]
+}
